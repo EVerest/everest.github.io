@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../../../../../_static/everest_icon-color.png" as="image">
 
     <link rel="shortcut icon" href="../../../../../_static/favicon.png"><!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>ocpp_device_model_API - EVerest Manual main@0083c6f</title>
+        <title>ocpp_device_model_API - EVerest Manual main@38bde6f</title>
       <link rel="stylesheet" type="text/css" href="../../../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../../../_static/copybutton.css?v=76b2166b" />
@@ -164,7 +164,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../../../../index.html"><div class="brand">EVerest Manual main@0083c6f</div></a>
+      <a href="../../../../../index.html"><div class="brand">EVerest Manual main@38bde6f</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -188,7 +188,7 @@
     <img class="sidebar-logo" src="../../../../../_static/everest_icon-color.png" alt="Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">EVerest Manual main@0083c6f</span>
+  <span class="sidebar-brand-text">EVerest Manual main@38bde6f</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../../../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -778,13 +778,20 @@ registrations clients publish are kept for its answer and passed on to no OCPP m
 <p>After the answer, each registration is passed on at once. It may reach the OCPP module before the answer itself, so
 a client replaces or releases an owner registered at startup only after it received the owner’s
 <code class="docutils literal notranslate"><span class="pre">e2m/set_registration_result</span></code>.</p>
-<p>Value changes are passed on at once, also while the module collects registrations. The OCPP module keeps the latest
-value of each attribute it receives before the answer and applies it to the registration of the owner.</p>
+<p>Value changes are passed on at once, also while the module collects registrations. The OCPP module applies a value
+change it receives before the answer after the registration of its owner, and ignores one for an owner that has not
+registered.</p>
+<p>The module passes registrations, value changes and the replies to writes on to the OCPP module as one
+<code class="docutils literal notranslate"><span class="pre">owner_message</span></code> var, in the order it receives them, and the OCPP module applies them in that order: the message a
+client sends last wins. A client that sends a registration before it replies to a write keeps the written value, and
+one that changes the value after it replied reports the new value. The order holds for what one module instance
+receives, so a client publishes on one MQTT connection.</p>
 <p>If the OCPP module’s <code class="docutils literal notranslate"><span class="pre">get_registrations</span></code> call fails, for example because EVerest aborted it after 120 s, the
 registrations collected for it do not reach the OCPP module. Their owners are missing from the device model until a
 client publishes their registration again or EVerest restarts.</p>
 <p>A write to a registered variable is answered <code class="docutils literal notranslate"><span class="pre">Rejected</span></code> when the client does not reply within
-<code class="docutils literal notranslate"><span class="pre">cfg_request_reply_to_s</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">cfg_request_reply_to_s</span></code>. A later reply is ignored, so a client that applies the value after the deadline reports
+it on <code class="docutils literal notranslate"><span class="pre">m2e/value_changed</span></code>.</p>
 <p>The three timeouts are at most 100 s each, below the 120 s after which EVerest aborts a command. A registration that
 does not fit the types of the specification, a string beyond its maximum length for example, is not passed on; the
 module answers it on <code class="docutils literal notranslate"><span class="pre">e2m/set_registration_result</span></code> with <code class="docutils literal notranslate"><span class="pre">Invalid</span></code> for its owner, or for the module id when it names
@@ -964,7 +971,7 @@ each instance has its own heartbeat, timer and error.</p>
       
     </aside>
   </div>
-</div><script src="../../../../../_static/documentation_options.js?v=b42fda03"></script>
+</div><script src="../../../../../_static/documentation_options.js?v=2292aec7"></script>
     <script src="../../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../../_static/scripts/furo.js?v=46bd48cc"></script>

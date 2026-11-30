@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../_static/everest_icon-color.png" as="image">
 
     <link rel="shortcut icon" href="../_static/favicon.png"><!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>Add Components to the OCPP Device Model from an External Application - EVerest Manual main@0083c6f</title>
+        <title>Add Components to the OCPP Device Model from an External Application - EVerest Manual main@38bde6f</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -164,7 +164,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">EVerest Manual main@0083c6f</div></a>
+      <a href="../index.html"><div class="brand">EVerest Manual main@38bde6f</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -188,7 +188,7 @@
     <img class="sidebar-logo" src="../_static/everest_icon-color.png" alt="Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">EVerest Manual main@0083c6f</span>
+  <span class="sidebar-brand-text">EVerest Manual main@38bde6f</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -1182,13 +1182,10 @@ values it holds, so a change that is not reported does not reach the CSMS, unles
 </div>
 <p>Without <code class="docutils literal notranslate"><span class="pre">owner</span></code>, a report belongs to the owner named by the module id. Without <code class="docutils literal notranslate"><span class="pre">attribute_type</span></code>, it reports the
 <code class="docutils literal notranslate"><span class="pre">Actual</span></code> attribute; <code class="docutils literal notranslate"><span class="pre">Target</span></code>, <code class="docutils literal notranslate"><span class="pre">MinSet</span></code> and <code class="docutils literal notranslate"><span class="pre">MaxSet</span></code> are reported the same way, with <code class="docutils literal notranslate"><span class="pre">attribute_type</span></code> set.</p>
-<p>A report is applied as it arrives, so a write that is in progress when the device changes the value may overwrite
-it.</p>
-<p>The OCPP module handles registrations and reports in parallel, so a report published right after a registration may
-reach it first. Such a report is kept and applied once the registration is, also when the registration adds the
-variable. A kept report is dropped when the registration of its owner is refused or releases the owner. Each module
-instance keeps at most 64 reports, the latest per variable, for owners that are not registered; beyond that the
-oldest one is dropped.</p>
+<p>The OCPP module applies the registrations, reports and replies to writes of a module instance in the order the
+module receives them, so the message the application sends last wins: a report published after the reply to a write
+replaces the written value, and a registration published before the reply does not undo it. Publish them on one MQTT
+connection. A report for an owner that has not registered yet is ignored.</p>
 <p>A report of a value that does not fit the data type or the <code class="docutils literal notranslate"><span class="pre">values_list</span></code> of the variable is ignored, and so is a
 report for an owner that another module instance holds or that is never registered. A report has no reply, so the
 rejection is only logged.
@@ -1352,7 +1349,7 @@ keeps the value across restarts.</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=b42fda03"></script>
+</div><script src="../_static/documentation_options.js?v=2292aec7"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

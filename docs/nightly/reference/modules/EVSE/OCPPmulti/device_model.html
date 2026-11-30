@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../../../../_static/everest_icon-color.png" as="image">
 
     <link rel="shortcut icon" href="../../../../_static/favicon.png"><!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>How the device model is composed - EVerest Manual main@0083c6f</title>
+        <title>How the device model is composed - EVerest Manual main@38bde6f</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
@@ -164,7 +164,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../../../index.html"><div class="brand">EVerest Manual main@0083c6f</div></a>
+      <a href="../../../../index.html"><div class="brand">EVerest Manual main@38bde6f</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -188,7 +188,7 @@
     <img class="sidebar-logo" src="../../../../_static/everest_icon-color.png" alt="Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">EVerest Manual main@0083c6f</span>
+  <span class="sidebar-brand-text">EVerest Manual main@38bde6f</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -1253,8 +1253,9 @@ module reports them.</p>
     DM-&gt;&gt;BR: set_value
     BR-&gt;&gt;C: set_value
     C--&gt;&gt;BR: Accepted
-    BR--&gt;&gt;DM: Accepted
+    BR-)DM: write result Accepted, in order with the owner's messages
     DM-&gt;&gt;DM: update memory, evaluate monitors
+    BR--&gt;&gt;DM: Accepted
     DM--&gt;&gt;CSMS: Accepted
     Note over CSMS,C: Value changed by the application
     C-)BR: value_changed DisplayBrightness = 65
@@ -1265,6 +1266,19 @@ module reports them.</p>
 <code class="docutils literal notranslate"><span class="pre">cfg_request_reply_to_s</span></code> gets <code class="docutils literal notranslate"><span class="pre">Rejected</span></code> on its behalf. A write from the <code class="docutils literal notranslate"><span class="pre">ocpp</span></code> interface to a <code class="docutils literal notranslate"><span class="pre">ReadWrite</span></code>
 variable of an owner reaches the owner like a
 write from the CSMS.</p>
+<p>OCPPmulti applies an owner’s registrations, value changes and answers to writes in the order the
+<code class="docutils literal notranslate"><span class="pre">ocpp_device_model_API</span></code> module received them, which passes them on as one <code class="docutils literal notranslate"><span class="pre">owner_message</span></code> var. The message the
+owner sent last therefore wins: a registration the application sends before it answers a write does not undo the
+written value, and a value change it sends after the answer replaces it. A value change for an owner that has not
+registered yet is ignored, and so is the answer to a write the device model no longer waits for unless it is
+<code class="docutils literal notranslate"><span class="pre">Accepted</span></code>, which is applied like a value change. A write whose result does not arrive is answered <code class="docutils literal notranslate"><span class="pre">Rejected</span></code>:
+a release, a failed registration or the end of the OCPP service answers the writes to the owner that still wait for
+their result, and so does a timeout of 120 s. The timeout is longer than a CSMS waits for its answer, since the
+owner’s messages can be held up for up to <code class="docutils literal notranslate"><span class="pre">cfg_request_reply_to_s</span></code> while the device model waits for a write to
+another owner of the module; a shorter one would answer writes that are applied after all. A write made while
+OCPPmulti applies a message of an owner, by a variable listener for example, does not wait for its result, which would
+be queued behind that message: it is answered with the owner’s answer at once, and its value is stored once that
+message has been applied, so a read right after the write returns the previous value.</p>
 </section>
 </section>
 <section id="what-the-database-stores">
@@ -1563,7 +1577,7 @@ SetVariableMonitoring with an id is not checked for duplicates.</p></li>
       
     </aside>
   </div>
-</div><script src="../../../../_static/documentation_options.js?v=b42fda03"></script>
+</div><script src="../../../../_static/documentation_options.js?v=2292aec7"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>

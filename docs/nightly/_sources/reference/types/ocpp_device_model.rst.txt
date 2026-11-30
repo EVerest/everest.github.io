@@ -265,3 +265,27 @@ Types of the ocpp_device_model interface, with which modules add components and 
 |    The changed attribute. When absent, Actual is assumed.
 |   **value**: *string* <required>
 |    The value of the attribute. It must fit the data type and the values_list of the variable; min_limit and max_limit are not checked.
+
+.. _ocpp_device_model-WriteResult:
+
+| **WriteResult**: *object* 
+|  The answer of an owner to a write
+|  properties:
+|   **request_id**: *string* <required>
+|    The id that the OCPP module passed with the write to set_value
+|   **request**: *object* <required> (:ref:`ocpp_device_model-WriteRequest <ocpp_device_model-WriteRequest>`)
+|    The write that the owner answered
+|   **status**: *string* <required> (:ref:`ocpp-SetVariableStatusEnumType <ocpp-SetVariableStatusEnumType>`)
+|    The answer of the owner: Accepted, RebootRequired or Rejected, Rejected also when the owner did not answer in time
+
+.. _ocpp_device_model-OwnerMessage:
+
+| **OwnerMessage**: *object* 
+|  A message of an owner, in the order in which the providing module received the owner's messages. Exactly one of the properties is present.
+|  properties:
+|   **registration**: *object* <required> (:ref:`ocpp_device_model-Registration <ocpp_device_model-Registration>`)
+|    Replaces the registration of one owner, or adds or releases an owner
+|   **value_change**: *object* <required> (:ref:`ocpp_device_model-ValueChange <ocpp_device_model-ValueChange>`)
+|    A value that the owner changed itself
+|   **write_result**: *object* <required> (:ref:`ocpp_device_model-WriteResult <ocpp_device_model-WriteResult>`)
+|    The answer of the owner to a write

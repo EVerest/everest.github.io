@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../../../../_static/everest_icon-color.png" as="image">
 
     <link rel="shortcut icon" href="../../../../_static/favicon.png"><!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>EvseManager - EVerest Manual main@c1f5a7a</title>
+        <title>EvseManager - EVerest Manual main@0083c6f</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
@@ -164,7 +164,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../../../index.html"><div class="brand">EVerest Manual main@c1f5a7a</div></a>
+      <a href="../../../../index.html"><div class="brand">EVerest Manual main@0083c6f</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -188,7 +188,7 @@
     <img class="sidebar-logo" src="../../../../_static/everest_icon-color.png" alt="Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">EVerest Manual main@c1f5a7a</span>
+  <span class="sidebar-brand-text">EVerest Manual main@0083c6f</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -547,6 +547,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../types/authorization.html">authorization</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../types/board_support_common.html">board_support_common</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../types/charger_information.html">charger_information</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../types/connector_lock.html">connector_lock</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../types/dc_external_derate.html">dc_external_derate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../types/display_message.html">display_message</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../types/energy.html">energy</a></li>
@@ -819,6 +820,65 @@ Proximity Pilot contact cannot jam a half-inserted plug. If the plug is pulled
 back out within the delay, no lock is engaged. Set it to <code class="docutils literal notranslate"><span class="pre">0</span></code> to lock
 immediately. The timer checks every 500 ms, so the effective delay is rounded up
 to the next multiple of 500 ms.</p>
+</section>
+<section id="connector-lock-confirmation">
+<h5>Connector lock confirmation<a class="headerlink" href="#connector-lock-confirmation" title="Link to this heading">¶</a></h5>
+<p>The <code class="docutils literal notranslate"><span class="pre">lock</span></code> and <code class="docutils literal notranslate"><span class="pre">unlock</span></code> commands of the connector lock return immediately.
+A connector lock with feedback reports the physical state in its <code class="docutils literal notranslate"><span class="pre">lock_state</span></code>
+variable (<code class="docutils literal notranslate"><span class="pre">Unknown</span></code>, <code class="docutils literal notranslate"><span class="pre">Unlocked</span></code> or <code class="docutils literal notranslate"><span class="pre">Locked</span></code>). It can retry a failing
+lock itself and then raises <code class="docutils literal notranslate"><span class="pre">connector_lock/ConnectorLockFailedLock</span></code> only
+after its final retry.</p>
+<p>By default the EvseManager does not check this feedback. Set
+<code class="docutils literal notranslate"><span class="pre">connector_lock_confirmation_timeout_ms</span></code> to a value above <code class="docutils literal notranslate"><span class="pre">0</span></code> to require
+the connector lock to report <code class="docutils literal notranslate"><span class="pre">Locked</span></code> within that time after each <code class="docutils literal notranslate"><span class="pre">lock</span></code>
+command, and to make an authorization wait for it. This requires a
+<code class="docutils literal notranslate"><span class="pre">connector_lock</span></code> connection; without one the EvseManager logs a warning and
+does not check the lock. It only applies to AC charging.</p>
+<p>When the lock is commanded depends on the locking rules: by default in CP state
+B right after plug-in, with <code class="docutils literal notranslate"><span class="pre">unlock_when_deauthorized</span></code> once the session is
+authorized, and in captive cable mode once an inserted cable is seated (see
+<code class="docutils literal notranslate"><span class="pre">keep_cable_locked_lock_delay_ms</span></code>). The timeout runs from that command,
+whether or not a session is authorized. In the default case the lock is usually
+confirmed before the authorization arrives, so there is no wait at all. An
+<code class="docutils literal notranslate"><span class="pre">unlock</span></code> command ends the check. An authorized session that has to wait while
+no timeout is running, for example because the lock reported <code class="docutils literal notranslate"><span class="pre">Locked</span></code> and
+later dropped back to <code class="docutils literal notranslate"><span class="pre">Unlocked</span></code> or <code class="docutils literal notranslate"><span class="pre">Unknown</span></code>, starts the timeout at that
+point. A session therefore never waits longer than the timeout.</p>
+<p>An <code class="docutils literal notranslate"><span class="pre">unlock</span></code> command also discards the lock state known to the EvseManager, so
+a <code class="docutils literal notranslate"><span class="pre">Locked</span></code> reported before it does not confirm a later <code class="docutils literal notranslate"><span class="pre">lock</span></code> command. The
+connector lock driver therefore has to publish <code class="docutils literal notranslate"><span class="pre">lock_state</span></code> at startup, on
+every change, and <code class="docutils literal notranslate"><span class="pre">Locked</span></code> again after a <code class="docutils literal notranslate"><span class="pre">lock</span></code> command that finds the lock
+already locked, for example because the preceding <code class="docutils literal notranslate"><span class="pre">unlock</span></code> could not open it.
+Without that report nothing changes on the driver side and the check times out
+although the lock is closed.</p>
+<p>While an authorized session waits for the lock:</p>
+<ul class="simple">
+<li><p>It stays in <code class="docutils literal notranslate"><span class="pre">WaitingForAuthentication</span></code> and starts no transaction.</p></li>
+<li><p>Basic charging: PWM stays off, so the EV cannot request power.</p></li>
+<li><p>ISO 15118 (EIM and Plug and Charge): the authorization is not yet passed to
+the ISO stack, so the EV keeps receiving <code class="docutils literal notranslate"><span class="pre">EVSEProcessing=Ongoing</span></code> in
+<code class="docutils literal notranslate"><span class="pre">AuthorizationRes</span></code>. In AC HLC the 5 % or X1 signalling stays unchanged.</p></li>
+</ul>
+<p>Once the lock reports <code class="docutils literal notranslate"><span class="pre">Locked</span></code>, the session continues as if the authorization
+had just arrived. If the lock does not report <code class="docutils literal notranslate"><span class="pre">Locked</span></code> within the timeout, the
+EvseManager raises <code class="docutils literal notranslate"><span class="pre">evse_manager/ConnectorLockConfirmationTimeout</span></code>. Like every
+blocking error (see <a class="reference internal" href="#error-handling">Error Handling</a>), it makes the EvseManager Inoperative,
+which ends a running session with an error shutdown. A session waiting in
+<code class="docutils literal notranslate"><span class="pre">WaitingForAuthentication</span></code> moves to <code class="docutils literal notranslate"><span class="pre">Finished</span></code>, which also terminates the
+data link and with it an ISO 15118 session waiting for authorization. If a
+session was authorized and waiting for the lock, the EvseManager also drops the
+authorization and publishes a <code class="docutils literal notranslate"><span class="pre">Deauthorized</span></code> session event, so no transaction
+is started and the token is released.</p>
+<p>The error clears on unplug. Outside a session, for example a captive cable
+locked without an EV plugged in, it also clears when the lock reports
+<code class="docutils literal notranslate"><span class="pre">Locked</span></code> later. A <code class="docutils literal notranslate"><span class="pre">Locked</span></code> report or a new authorization after the timeout
+does not resume the session.</p>
+<p>The EvseManager keeps the last reported lock state until the next <code class="docutils literal notranslate"><span class="pre">unlock</span></code>
+command. A lock that stays <code class="docutils literal notranslate"><span class="pre">Locked</span></code> between sessions, as in captive cable
+mode, therefore needs no new report for the next session to start without
+waiting. After an <code class="docutils literal notranslate"><span class="pre">unlock</span></code> command, only a new <code class="docutils literal notranslate"><span class="pre">Locked</span></code> report confirms the
+lock, even if the lock never reported <code class="docutils literal notranslate"><span class="pre">Unlocked</span></code> in between.</p>
+<p>The session log shows every reported lock state and a timeout.</p>
 </section>
 </section>
 <section id="dc-configuration">
@@ -1349,19 +1409,22 @@ EvseManager, and errors of requirements not listed above, never make the EvseMan
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">evse_manager/MREC9AuthorizationTimeout</span></code></p></td>
 <td><p>yes</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">evse_manager/PowermeterTransactionStartFailed</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">evse_manager/ConnectorLockConfirmationTimeout</span></code></p></td>
 <td><p>yes</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">evse_manager/Inoperative</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">evse_manager/PowermeterTransactionStartFailed</span></code></p></td>
+<td><p>yes</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">evse_manager/Inoperative</span></code></p></td>
 <td><p>no</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">evse_manager/MREC22ResistanceFault</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">evse_manager/MREC22ResistanceFault</span></code></p></td>
 <td><p>yes</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">evse_manager/MREC11CableCheckFault</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">evse_manager/MREC11CableCheckFault</span></code></p></td>
 <td><p>yes</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">evse_manager/VoltagePlausibilityFault</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">evse_manager/VoltagePlausibilityFault</span></code></p></td>
 <td><p>yes</p></td>
 </tr>
 </tbody>
@@ -2148,6 +2211,11 @@ error influences the type of the shutdown. Emergency shutdowns are caused by err
 <div class="line-block">
 <div class="line">Captive cable mode only: delay in milliseconds between detecting a plug (ac_pp_ampacity becomes non-zero) and engaging the connector lock. Gives the plug time to seat fully before the lock pin extends, so a lock triggered on the first Proximity Pilot contact cannot jam a half-inserted plug. If the plug is pulled back out again within the delay, no lock is engaged. Set to 0 to lock immediately. The effective delay is rounded up to the next multiple of 500 ms (timer resolution).</div>
 </div>
+<div class="line"><strong>connector_lock_confirmation_timeout_ms</strong>: <em>integer</em> &lt;optional&gt;</div>
+<div class="line"><em>default: 0</em></div>
+<div class="line-block">
+<div class="line">AC sockets with a connector lock only: time in ms within which the connector lock has to report lock_state Locked after a lock command. An authorized session waits for Locked: no transaction is started, PWM stays as it is and an ISO 15118 authorization is not yet confirmed to the EV (it keeps getting EVSEProcessing Ongoing). If the lock is not confirmed in time, the error evse_manager/ConnectorLockConfirmationTimeout is raised, with or without an authorization, and ends the session. It clears on unplug, or on a later Locked report outside a session. Requires a connector_lock connection to a lock that publishes lock_state; without a connector_lock connection a warning is logged and the check is disabled. 0 disables the check.</div>
+</div>
 <div class="line"><strong>state_F_after_fault_ms</strong>: <em>integer</em> &lt;optional&gt;</div>
 <div class="line"><em>default: 300</em></div>
 <div class="line-block">
@@ -2405,6 +2473,7 @@ error influences the type of the shutdown. Emergency shutdowns are caused by err
 <li><a class="reference internal" href="#typical-connections">Typical connections</a><ul>
 <li><a class="reference internal" href="#ac-configuration">AC Configuration</a><ul>
 <li><a class="reference internal" href="#captive-cable-mode">Captive cable mode</a></li>
+<li><a class="reference internal" href="#connector-lock-confirmation">Connector lock confirmation</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#dc-configuration">DC Configuration</a><ul>
@@ -2473,7 +2542,7 @@ error influences the type of the shutdown. Emergency shutdowns are caused by err
       
     </aside>
   </div>
-</div><script src="../../../../_static/documentation_options.js?v=f6955167"></script>
+</div><script src="../../../../_static/documentation_options.js?v=b42fda03"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>

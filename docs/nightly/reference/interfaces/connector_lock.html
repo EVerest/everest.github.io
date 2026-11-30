@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../../_static/everest_icon-color.png" as="image">
 
     <link rel="shortcut icon" href="../../_static/favicon.png"><!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>connector_lock - EVerest Manual main@c1f5a7a</title>
+        <title>connector_lock - EVerest Manual main@0083c6f</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -164,7 +164,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">EVerest Manual main@c1f5a7a</div></a>
+      <a href="../../index.html"><div class="brand">EVerest Manual main@0083c6f</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -188,7 +188,7 @@
     <img class="sidebar-logo" src="../../_static/everest_icon-color.png" alt="Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">EVerest Manual main@c1f5a7a</span>
+  <span class="sidebar-brand-text">EVerest Manual main@0083c6f</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -547,6 +547,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../types/authorization.html">authorization</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../types/board_support_common.html">board_support_common</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../types/charger_information.html">charger_information</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../types/connector_lock.html">connector_lock</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../types/dc_external_derate.html">dc_external_derate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../types/display_message.html">display_message</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../types/energy.html">energy</a></li>
@@ -744,12 +745,21 @@
 <div class="line-block">
 <div class="line">This interface defines one connector locking motor (e.g. for AC sockets with no fixed attached cable)</div>
 </div>
+<section id="variables">
+<h2>Variables<a class="headerlink" href="#variables" title="Link to this heading">¶</a></h2>
+<div class="line-block">
+<div class="line"><strong>lock_state</strong>: <em>string</em>  (<a class="reference internal" href="../types/connector_lock.html#connector-lock-lockstate"><span class="std std-ref">connector_lock-LockState</span></a>)</div>
+<div class="line-block">
+<div class="line">Physical state of the connector lock. Optional: publish it only if the hardware has lock feedback. If published, publish it once at startup and on every change. Also publish Locked again after a lock command if the lock is already locked, e.g. because a preceding unlock command could not open it: a consumer may discard the state it knows on an unlock command.</div>
+</div>
+</div>
+</section>
 <section id="commands">
 <h2>Commands<a class="headerlink" href="#commands" title="Link to this heading">¶</a></h2>
 <div class="line-block">
 <div class="line"><strong>lock</strong>: <em>void</em></div>
 <div class="line-block">
-<div class="line">Lock connector lock</div>
+<div class="line">Lock connector lock. The command returns immediately. Implementations with lock feedback report the result via the lock_state variable, retry internally if needed, and raise ConnectorLockFailedLock only after the final retry failed.</div>
 </div>
 <div class="line"><strong>unlock</strong>: <em>void</em></div>
 <div class="line-block">
@@ -831,6 +841,7 @@
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">connector_lock</a><ul>
+<li><a class="reference internal" href="#variables">Variables</a></li>
 <li><a class="reference internal" href="#commands">Commands</a></li>
 <li><a class="reference internal" href="#errors">Errors</a></li>
 </ul>
@@ -844,7 +855,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=f6955167"></script>
+</div><script src="../../_static/documentation_options.js?v=b42fda03"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

@@ -23,7 +23,7 @@ evse\_board\_support\_API
       <p class="spec-file">Specification: <code>evse_board_support_API.yaml</code> · <code>pionix:de:everest:evse_board_support_API</code></p>
       <div class="legend">
       <span><span class="badge send" title="Published by the client, consumed by EVerest">send</span>
-       the client publishes, EVerest consumes (10)</span>
+       the client publishes, EVerest consumes (11)</span>
       <span><span class="badge receive" title="Published by EVerest, consumed by the client">receive</span>
        EVerest publishes, the client consumes (13)</span>
       </div>
@@ -401,6 +401,55 @@ send\_rcd\_current
       <figure class="example">
       <figcaption>Example 1</figcaption>
       <pre data-copy-block><code>1</code></pre>
+      </figure>
+      </div>
+      </div>
+
+      </div>
+      </details>
+
+.. _everest_api_evse_board_support_API_op_send_lock_state:
+
+send\_lock\_state
+~~~~~~~~~~~~~~~~~
+
+.. container:: everest-api op send
+
+   .. raw:: html
+
+      <div class="op-head">
+      <span class="badge send" title="Published by the client, consumed by EVerest">send</span>
+
+      <span class="op-title">Send connector lock state</span></div>
+      <dl class="op-facts">
+      <dt>Topic</dt>
+      <dd><code class="topic" data-copy="everest_api/1/evse_board_support/{module_id}/m2e/lock_state">everest_api/1/evse_board_support/{module_id}/m2e/lock_state</code></dd>
+      </dl>
+
+   Direction: Module to EVerest
+
+   .. raw:: html
+
+      <details class="msg">
+      <summary><span class="msg-label">Message</span> <span class="msg-name">Send connector lock state</span> <code class="ctype">application/json</code></summary>
+      <div class="msg-body">
+      <p class="msg-ref">Message <a href="#msg-send_lock_state"><code>send_lock_state</code></a></p>
+      <div class="msg-summary"><p>Physical state of the connector lock as reported by its feedback. Optional: send it only if the hardware has lock feedback. If sent, send it once at startup and on every change. Also send Locked again after a lock command if the lock is already locked, e.g. because a preceding unlock command could not open it: EvseManager discards the state it knows on an unlock command. EvseManager can be configured to wait for Locked before it authorizes a session.</p></div><div class="msg-grid">
+      <div>
+      <p class="msg-section">Payload</p>
+      <details class="s-node s-top" data-inline="schema-LockStatus" open>
+      <summary><span class="s-type">object</span> <a class="s-ref" href="#schema-LockStatus" title="evse_board_support_API.yaml">LockStatus</a></summary>
+      <div class="s-desc"><p>State of the connector lock</p></div><p class="s-inline"><a href="#schema-LockStatus">Definition of LockStatus</a></p>
+      </details>
+
+      </div>
+      <div>
+      <p class="msg-section">Example</p>
+      <figure class="example">
+      <figcaption>Example 1</figcaption>
+      <pre data-copy-block><code>{
+        &#34;lock_state&#34;: &#34;Locked&#34;
+      }</code></pre>
       </figure>
       </div>
       </div>
@@ -1045,7 +1094,7 @@ receive\_lock
       <summary><span class="msg-label">Message</span> <span class="msg-name">Receive signal to lock</span> <code class="ctype">application/json</code></summary>
       <div class="msg-body">
       <p class="msg-ref">Message <a href="#msg-receive_lock"><code>receive_lock</code></a></p>
-      <div class="msg-summary"><p>Lock connector lock</p></div><div class="msg-grid">
+      <div class="msg-summary"><p>Lock connector lock. EVerest does not wait for a reply. Clients with lock feedback report the result with lock_state, retry internally if needed, and raise ConnectorLockFailedLock only after the final retry failed.</p></div><div class="msg-grid">
       <div>
       <p class="msg-section">Payload</p>
       <p class="s-note">No payload.</p>
@@ -1240,13 +1289,18 @@ Messages
       </tr>
       <tr id="msg-receive_lock">
       <td><code>receive_lock</code><br><span class="muted">Receive signal to lock</span></td>
-      <td><p>Lock connector lock</p></td>
+      <td><p>Lock connector lock. EVerest does not wait for a reply. Clients with lock feedback report the result with lock_state, retry internally if needed, and raise ConnectorLockFailedLock only after the final retry failed.</p></td>
       <td><a href="#everest-api-evse-board-support-api-op-receive-lock">receive_lock</a></td>
       </tr>
       <tr id="msg-receive_unlock">
       <td><code>receive_unlock</code><br><span class="muted">Receive signal to unlock</span></td>
       <td><p>Unlock connector lock. (e.g. normal unlock or enforced by OCPP)</p></td>
       <td><a href="#everest-api-evse-board-support-api-op-receive-unlock">receive_unlock</a></td>
+      </tr>
+      <tr id="msg-send_lock_state">
+      <td><code>send_lock_state</code><br><span class="muted">Send connector lock state</span></td>
+      <td><p>Physical state of the connector lock as reported by its feedback. Optional: send it only if the hardware has lock feedback. If sent, send it once at startup and on every change. Also send Locked again after a lock command if the lock is already locked, e.g. because a preceding unlock command could not open it: EvseManager discards the state it knows on an unlock command. EvseManager can be configured to wait for Locked before it authorizes a session.</p></td>
+      <td><a href="#everest-api-evse-board-support-api-op-send-lock-state">send_lock_state</a></td>
       </tr>
       <tr id="msg-send_raise_error">
       <td><code>send_raise_error</code><br><span class="muted">Send raise error</span></td>
@@ -1493,6 +1547,26 @@ Schemas
       <div class="s-head"><span class="s-name">ampacity</span><span class="s-type">string</span>
       <span class="s-req">required</span></div>
       <div class="s-desc"><p>Ampacity value of the cable assembly</p></div><div class="s-enum"><span class="s-label">enum</span><code>None</code><code>A_13</code><code>A_20</code><code>A_32</code><code>A_63_3ph_70_1ph</code></div>
+
+      </div>
+      </li>
+
+      </ul>
+
+      </div>
+
+      </details>
+      <details class="schema" id="schema-LockStatus">
+      <summary><span class="s-name">LockStatus</span> <span class="s-type">object</span><a class="anchor" href="#schema-LockStatus" aria-label="Link to this definition">¶</a></summary>
+      <div class="s-root">
+      <div class="s-head"><span class="s-type">object</span></div>
+      <div class="s-desc"><p>State of the connector lock</p></div><p class="s-note">Additional properties allowed.</p>
+      <ul class="s-tree">
+      <li>
+      <div class="s-leaf">
+      <div class="s-head"><span class="s-name">lock_state</span><span class="s-type">string</span>
+      <span class="s-req">required</span></div>
+      <div class="s-desc"><p>Unknown: The lock state cannot be determined Unlocked: The lock is open, the plug can be removed Locked: The lock is closed and confirmed by feedback, the plug cannot be removed</p></div><div class="s-enum"><span class="s-label">enum</span><code>Unknown</code><code>Unlocked</code><code>Locked</code></div>
 
       </div>
       </li>

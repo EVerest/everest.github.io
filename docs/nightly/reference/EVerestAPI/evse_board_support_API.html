@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../../_static/everest_icon-color.png" as="image">
 
     <link rel="shortcut icon" href="../../_static/favicon.png"><!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>evse_board_support_API - EVerest Manual main@c1f5a7a</title>
+        <title>evse_board_support_API - EVerest Manual main@0083c6f</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -165,7 +165,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">EVerest Manual main@c1f5a7a</div></a>
+      <a href="../../index.html"><div class="brand">EVerest Manual main@0083c6f</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -189,7 +189,7 @@
     <img class="sidebar-logo" src="../../_static/everest_icon-color.png" alt="Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">EVerest Manual main@c1f5a7a</span>
+  <span class="sidebar-brand-text">EVerest Manual main@0083c6f</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -548,6 +548,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../types/authorization.html">authorization</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../types/board_support_common.html">board_support_common</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../types/charger_information.html">charger_information</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../types/connector_lock.html">connector_lock</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../types/dc_external_derate.html">dc_external_derate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../types/display_message.html">display_message</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../types/energy.html">energy</a></li>
@@ -752,7 +753,7 @@
 <p class="spec-file">Specification: <code>evse_board_support_API.yaml</code> · <code>pionix:de:everest:evse_board_support_API</code></p>
 <div class="legend">
 <span><span class="badge send" title="Published by the client, consumed by EVerest">send</span>
- the client publishes, EVerest consumes (10)</span>
+ the client publishes, EVerest consumes (11)</span>
 <span><span class="badge receive" title="Published by EVerest, consumed by the client">receive</span>
  EVerest publishes, the client consumes (13)</span>
 </div></div>
@@ -1042,6 +1043,44 @@ Answers <a href="#everest-api-evse-board-support-api-op-receive-request-reset">r
 <figure class="example">
 <figcaption>Example 1</figcaption>
 <pre data-copy-block><code>1</code></pre>
+</figure>
+</div>
+</div>
+
+</div>
+</details></div>
+</section>
+<section id="send-lock-state">
+<span id="everest-api-evse-board-support-api-op-send-lock-state"></span><h4>send_lock_state<a class="headerlink" href="#send-lock-state" title="Link to this heading">¶</a></h4>
+<div class="everest-api op send docutils container">
+<div class="op-head">
+<span class="badge send" title="Published by the client, consumed by EVerest">send</span>
+
+<span class="op-title">Send connector lock state</span></div>
+<dl class="op-facts">
+<dt>Topic</dt>
+<dd><code class="topic" data-copy="everest_api/1/evse_board_support/{module_id}/m2e/lock_state">everest_api/1/evse_board_support/{module_id}/m2e/lock_state</code></dd>
+</dl><p>Direction: Module to EVerest</p>
+<details class="msg">
+<summary><span class="msg-label">Message</span> <span class="msg-name">Send connector lock state</span> <code class="ctype">application/json</code></summary>
+<div class="msg-body">
+<p class="msg-ref">Message <a href="#msg-send_lock_state"><code>send_lock_state</code></a></p>
+<div class="msg-summary"><p>Physical state of the connector lock as reported by its feedback. Optional: send it only if the hardware has lock feedback. If sent, send it once at startup and on every change. Also send Locked again after a lock command if the lock is already locked, e.g. because a preceding unlock command could not open it: EvseManager discards the state it knows on an unlock command. EvseManager can be configured to wait for Locked before it authorizes a session.</p></div><div class="msg-grid">
+<div>
+<p class="msg-section">Payload</p>
+<details class="s-node s-top" data-inline="schema-LockStatus" open>
+<summary><span class="s-type">object</span> <a class="s-ref" href="#schema-LockStatus" title="evse_board_support_API.yaml">LockStatus</a></summary>
+<div class="s-desc"><p>State of the connector lock</p></div><p class="s-inline"><a href="#schema-LockStatus">Definition of LockStatus</a></p>
+</details>
+
+</div>
+<div>
+<p class="msg-section">Example</p>
+<figure class="example">
+<figcaption>Example 1</figcaption>
+<pre data-copy-block><code>{
+  &#34;lock_state&#34;: &#34;Locked&#34;
+}</code></pre>
 </figure>
 </div>
 </div>
@@ -1537,7 +1576,7 @@ Answers <a href="#everest-api-evse-board-support-api-op-receive-request-reset">r
 <summary><span class="msg-label">Message</span> <span class="msg-name">Receive signal to lock</span> <code class="ctype">application/json</code></summary>
 <div class="msg-body">
 <p class="msg-ref">Message <a href="#msg-receive_lock"><code>receive_lock</code></a></p>
-<div class="msg-summary"><p>Lock connector lock</p></div><div class="msg-grid">
+<div class="msg-summary"><p>Lock connector lock. EVerest does not wait for a reply. Clients with lock feedback report the result with lock_state, retry internally if needed, and raise ConnectorLockFailedLock only after the final retry failed.</p></div><div class="msg-grid">
 <div>
 <p class="msg-section">Payload</p>
 <p class="s-note">No payload.</p>
@@ -1709,13 +1748,18 @@ Answers <a href="#everest-api-evse-board-support-api-op-receive-request-reset">r
 </tr>
 <tr id="msg-receive_lock">
 <td><code>receive_lock</code><br><span class="muted">Receive signal to lock</span></td>
-<td><p>Lock connector lock</p></td>
+<td><p>Lock connector lock. EVerest does not wait for a reply. Clients with lock feedback report the result with lock_state, retry internally if needed, and raise ConnectorLockFailedLock only after the final retry failed.</p></td>
 <td><a href="#everest-api-evse-board-support-api-op-receive-lock">receive_lock</a></td>
 </tr>
 <tr id="msg-receive_unlock">
 <td><code>receive_unlock</code><br><span class="muted">Receive signal to unlock</span></td>
 <td><p>Unlock connector lock. (e.g. normal unlock or enforced by OCPP)</p></td>
 <td><a href="#everest-api-evse-board-support-api-op-receive-unlock">receive_unlock</a></td>
+</tr>
+<tr id="msg-send_lock_state">
+<td><code>send_lock_state</code><br><span class="muted">Send connector lock state</span></td>
+<td><p>Physical state of the connector lock as reported by its feedback. Optional: send it only if the hardware has lock feedback. If sent, send it once at startup and on every change. Also send Locked again after a lock command if the lock is already locked, e.g. because a preceding unlock command could not open it: EvseManager discards the state it knows on an unlock command. EvseManager can be configured to wait for Locked before it authorizes a session.</p></td>
+<td><a href="#everest-api-evse-board-support-api-op-send-lock-state">send_lock_state</a></td>
 </tr>
 <tr id="msg-send_raise_error">
 <td><code>send_raise_error</code><br><span class="muted">Send raise error</span></td>
@@ -1958,6 +2002,26 @@ Answers <a href="#everest-api-evse-board-support-api-op-receive-request-reset">r
 <div class="s-head"><span class="s-name">ampacity</span><span class="s-type">string</span>
 <span class="s-req">required</span></div>
 <div class="s-desc"><p>Ampacity value of the cable assembly</p></div><div class="s-enum"><span class="s-label">enum</span><code>None</code><code>A_13</code><code>A_20</code><code>A_32</code><code>A_63_3ph_70_1ph</code></div>
+
+</div>
+</li>
+
+</ul>
+
+</div>
+
+</details>
+<details class="schema" id="schema-LockStatus">
+<summary><span class="s-name">LockStatus</span> <span class="s-type">object</span><a class="anchor" href="#schema-LockStatus" aria-label="Link to this definition">¶</a></summary>
+<div class="s-root">
+<div class="s-head"><span class="s-type">object</span></div>
+<div class="s-desc"><p>State of the connector lock</p></div><p class="s-note">Additional properties allowed.</p>
+<ul class="s-tree">
+<li>
+<div class="s-leaf">
+<div class="s-head"><span class="s-name">lock_state</span><span class="s-type">string</span>
+<span class="s-req">required</span></div>
+<div class="s-desc"><p>Unknown: The lock state cannot be determined Unlocked: The lock is open, the plug can be removed Locked: The lock is closed and confirmed by feedback, the plug cannot be removed</p></div><div class="s-enum"><span class="s-label">enum</span><code>Unknown</code><code>Unlocked</code><code>Locked</code></div>
 
 </div>
 </li>
@@ -2397,6 +2461,7 @@ Answers <a href="#everest-api-evse-board-support-api-op-receive-request-reset">r
 <li><a class="reference internal" href="#send-request-stop-transaction">send_request_stop_transaction</a></li>
 <li><a class="reference internal" href="#send-reply-reset">send_reply_reset</a></li>
 <li><a class="reference internal" href="#send-rcd-current">send_rcd_current</a></li>
+<li><a class="reference internal" href="#send-lock-state">send_lock_state</a></li>
 <li><a class="reference internal" href="#send-raise-error">send_raise_error</a></li>
 <li><a class="reference internal" href="#send-clear-error">send_clear_error</a></li>
 <li><a class="reference internal" href="#send-communication-check">send_communication_check</a></li>
@@ -2436,7 +2501,7 @@ Answers <a href="#everest-api-evse-board-support-api-op-receive-request-reset">r
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=f6955167"></script>
+</div><script src="../../_static/documentation_options.js?v=b42fda03"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

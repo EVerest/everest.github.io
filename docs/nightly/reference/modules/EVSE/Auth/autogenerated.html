@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../../../../_static/everest_icon-color.png" as="image">
 
     <link rel="shortcut icon" href="../../../../_static/favicon.png"><!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>Auth - EVerest Manual main@24e18b4</title>
+        <title>Auth - EVerest Manual main@ec2b9cc</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
@@ -164,7 +164,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../../../index.html"><div class="brand">EVerest Manual main@24e18b4</div></a>
+      <a href="../../../../index.html"><div class="brand">EVerest Manual main@ec2b9cc</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -188,7 +188,7 @@
     <img class="sidebar-logo" src="../../../../_static/everest_icon-color.png" alt="Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">EVerest Manual main@24e18b4</span>
+  <span class="sidebar-brand-text">EVerest Manual main@ec2b9cc</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -759,7 +759,9 @@ available algorithms are described in <a class="reference internal" href="#selec
     A[Token received] --&gt; B[Validate the token]
     B --&gt; C{Token valid?}
     C -- no --&gt; RJ[[&quot;Rejected&quot;]]
-    C -- yes --&gt; D{&quot;Should the token stop&lt;br/&gt;an ongoing transaction?&quot;}
+    C -- yes --&gt; W{&quot;deauthorize_on_reswipe&lt;br/&gt;and token shares&lt;br/&gt;its group with a pending&lt;br/&gt;authorization?&quot;}
+    W -- yes --&gt; WD[[&quot;Withdrawn&quot;]]
+    W -- no --&gt; D{&quot;Should the token stop&lt;br/&gt;an ongoing transaction?&quot;}
     D -- yes --&gt; D2{&quot;stop_transaction_on_reswipe?&quot;}
     D2 -- true --&gt; E[Stop the transaction]
     E --&gt; RS[[&quot;Transaction stopped&quot;]]
@@ -771,12 +773,13 @@ available algorithms are described in <a class="reference internal" href="#selec
     </pre><div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>The diagram above is simplified to show the essential flow. It omits some details, such as whether the token was
-already validated by the provider, reservation matching, the distinction between master-pass-group and
-parent-id-token stops, and authorization being withdrawn while waiting for a plug in. Note that master-pass-group
-stops are not affected by the <code class="docutils literal notranslate"><span class="pre">stop_transaction_on_reswipe</span></code> config option: a master pass token always stops
-ongoing transactions. If <code class="docutils literal notranslate"><span class="pre">stop_transaction_on_reswipe</span></code> is false, the <code class="docutils literal notranslate"><span class="pre">UsedToReauthorize</span></code> event published via
-the <code class="docutils literal notranslate"><span class="pre">token_validation_status</span></code> var can be used e.g. by a display application to let the user decide whether to
-stop the transaction manually.</p>
+already validated by the provider, deauthorizing already validated pending tokens, reservation matching, the
+distinction between master-pass-group and parent-id-token stops, and authorization being withdrawn while waiting
+for a plug in. Note that master-pass-group is not affected by the <code class="docutils literal notranslate"><span class="pre">stop_transaction_on_reswipe</span></code> or
+<code class="docutils literal notranslate"><span class="pre">deauthorize_on_reswipe</span></code> config options: a master pass token always deauthorizes and/or stops ongoing
+transactions. If <code class="docutils literal notranslate"><span class="pre">stop_transaction_on_reswipe</span></code> is false, the <code class="docutils literal notranslate"><span class="pre">UsedToReauthorize</span></code> event published via the
+<code class="docutils literal notranslate"><span class="pre">token_validation_status</span></code> var can be used e.g. by a display application to let the user decide whether to stop
+the transaction manually.</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
@@ -923,6 +926,16 @@ for further information about the Plug&amp;Charge integration in EVerest.</p>
 <div class="line">Boolean value describing the behavior when a token (or a token sharing the same parent id token) that was used to start a transaction is presented again while the transaction is active.</div>
 <div class="line">If true, presenting the token again stops the ongoing transaction.</div>
 <div class="line">If false, the transaction is not stopped. Instead, the token_validation_status var reports UsedToReauthorize with the referenced EVSE in the token’s connectors field. This allows e.g. a display application to let the user decide whether to stop the transaction manually. Stopping transactions via the master pass group id is not affected by this option.</div>
+<div class="line">A master pass token always stops transactions, independent of this option.</div>
+</div>
+<div class="line"><strong>deauthorize_on_reswipe</strong>: <em>boolean</em> &lt;optional&gt;</div>
+<div class="line"><em>default: False</em></div>
+<div class="line-block">
+<div class="line">Boolean value describing the behavior when a token is presented again before a transaction has been started with it. A token also counts as presented again if it shares the parent id token (group id) with the pending token, or if it is the parent id token of the pending token. Only pending authorizations at the EVSEs referenced by the presented token are considered.</div>
+<div class="line">If true, presenting the token again withdraws the authorization and the token_validation_status var reports Withdrawn. This allows a user to cancel an authorization, e.g. when no EV is connected. A token presented again while it is still being validated is ignored.</div>
+<div class="line">If false, presenting the same token again is ignored and the pending authorization stays valid until it times out or is used to start a transaction.</div>
+<div class="line">Presenting the token again while its transaction is active is controlled by stop_transaction_on_reswipe.</div>
+<div class="line">A master pass token always withdraws pending authorizations, independent of this option.</div>
 </div>
 </div>
 </section>
@@ -1057,7 +1070,7 @@ for further information about the Plug&amp;Charge integration in EVerest.</p>
       
     </aside>
   </div>
-</div><script src="../../../../_static/documentation_options.js?v=9a4a6855"></script>
+</div><script src="../../../../_static/documentation_options.js?v=51e97ba1"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>

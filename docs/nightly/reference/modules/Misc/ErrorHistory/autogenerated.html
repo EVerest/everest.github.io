@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../../../../_static/everest_icon-color.png" as="image">
 
     <link rel="shortcut icon" href="../../../../_static/favicon.png"><!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>ErrorHistory - EVerest Manual main@6fe5d28</title>
+        <title>ErrorHistory - EVerest Manual main@5cd5059</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
@@ -164,7 +164,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../../../index.html"><div class="brand">EVerest Manual main@6fe5d28</div></a>
+      <a href="../../../../index.html"><div class="brand">EVerest Manual main@5cd5059</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -188,7 +188,7 @@
     <img class="sidebar-logo" src="../../../../_static/everest_icon-color.png" alt="Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">EVerest Manual main@6fe5d28</span>
+  <span class="sidebar-brand-text">EVerest Manual main@5cd5059</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -748,7 +748,8 @@ returns the stored errors through the <code class="docutils literal notranslate"
 interface. An error is stored when it is raised and updated when it is cleared; errors
 still active at startup are marked <code class="docutils literal notranslate"><span class="pre">ClearedByReboot</span></code>.</p>
 <p>Each error is returned with the vendor id of its raiser, which is left out when empty,
-and with its trigger value, if the raiser named one.</p>
+with its trigger value, if the raiser named one, and with the EVSE and connector its
+origin is mapped to, if any. The mapping is not used by <code class="docutils literal notranslate"><span class="pre">origin_filter</span></code>.</p>
 <section id="database-schema">
 <h3>Database schema<a class="headerlink" href="#database-schema" title="Link to this heading">¶</a></h3>
 <p>The module checks the schema of an existing database at startup:</p>
@@ -756,8 +757,9 @@ and with its trigger value, if the raiser named one.</p>
 <li><p>A file that is not an SQLite database, a database without an <code class="docutils literal notranslate"><span class="pre">errors</span></code> table, or one
 whose <code class="docutils literal notranslate"><span class="pre">errors</span></code> table lacks one of the columns the module needs, is reset. Its stored
 errors are lost.</p></li>
-<li><p>The nullable column <code class="docutils literal notranslate"><span class="pre">trigger_value_text_repr</span></code> is added in place when it is missing.
-Errors stored without it keep all their data and are NULL in it.</p></li>
+<li><p>The nullable columns <code class="docutils literal notranslate"><span class="pre">trigger_value_text_repr</span></code>, <code class="docutils literal notranslate"><span class="pre">origin_mapping_evse</span></code> and
+<code class="docutils literal notranslate"><span class="pre">origin_mapping_connector</span></code> are added in place when they are missing. Errors stored
+without them keep all their data and are NULL in them.</p></li>
 <li><p>Additional columns, for example written by another version of the module, are ignored
 and kept, unless they are <code class="docutils literal notranslate"><span class="pre">NOT</span> <span class="pre">NULL</span></code> without a default. The module could not store
 errors in such a database, so it is reset as well. Columns are only ever added as
@@ -888,7 +890,7 @@ without storing errors.</p>
       
     </aside>
   </div>
-</div><script src="../../../../_static/documentation_options.js?v=d294d1fc"></script>
+</div><script src="../../../../_static/documentation_options.js?v=a411bffd"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>

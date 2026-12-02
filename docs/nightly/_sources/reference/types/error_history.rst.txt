@@ -68,6 +68,14 @@ This file contains the types for the error history interface
 |    - Medium
 |    - Low
 
+.. _error_history-TriggerValue:
+
+| **TriggerValue**: *object* 
+|  Value that caused a specific occurrence of an error, e.g. the measurement that crossed a limit
+|  properties:
+|   **text_repr**: *string* <required>
+|    Text representation of the value as the raising entity would print it, including a unit where one applies, e.g. `85.3 degC`. Truncated to 2500 characters when raised.
+
 .. _error_history-ErrorObject:
 
 | **ErrorObject**: *object* 
@@ -87,3 +95,5 @@ This file contains the types for the error history interface
 |   **state**: *string/object* <required> (:ref:`error_history-State <error_history-State>`)
 |   **vendor_id**: *string* <optional>
 |    Vendor of the error type as given by the raiser of the error; absent when empty
+|   **trigger_value**: *string/object* <optional> (:ref:`error_history-TriggerValue <error_history-TriggerValue>`)
+|    Value that caused this occurrence of the error; absent when the raising entity named none

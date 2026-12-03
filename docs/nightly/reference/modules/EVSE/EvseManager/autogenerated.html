@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../../../../_static/everest_icon-color.png" as="image">
 
     <link rel="shortcut icon" href="../../../../_static/favicon.png"><!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>EvseManager - EVerest Manual main@5cd5059</title>
+        <title>EvseManager - EVerest Manual main@cc8997c</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
@@ -164,7 +164,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../../../index.html"><div class="brand">EVerest Manual main@5cd5059</div></a>
+      <a href="../../../../index.html"><div class="brand">EVerest Manual main@cc8997c</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -188,7 +188,7 @@
     <img class="sidebar-logo" src="../../../../_static/everest_icon-color.png" alt="Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">EVerest Manual main@5cd5059</span>
+  <span class="sidebar-brand-text">EVerest Manual main@cc8997c</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -948,6 +948,10 @@ loop, unplug, or 20 s after it started (CC.9 t104 to t107).</p>
 transaction blocks the LEM DCBM 400/600 for seconds while it signs the OCMF record, during which it
 publishes no voltage, so EvseManager delays the <code class="docutils literal notranslate"><span class="pre">stop_transaction</span></code> until the welding detection phase
 has ended (or the EV unplugged). An EV-initiated stop keeps the transaction open until unplug anyway.</p>
+<p>After a positive <code class="docutils literal notranslate"><span class="pre">SessionStopRes</span></code> the CP oscillator stays on for 1.5 s (DIN SPEC 70121 [V2G-DC-968]) before X1,
+independent of the EV’s TCP close. With <code class="docutils literal notranslate"><span class="pre">connector_type:</span> <span class="pre">cMCS</span></code> a terminated session holds S S3 closed
+for 5 s instead (IEC 61851-23-3 Table CC.111 t109); a pause keeps the 1.5 s (t717). A <code class="docutils literal notranslate"><span class="pre">FAILED_*</span></code>
+response switches to X1 at once ([V2G-DC-942]).</p>
 </section>
 </section>
 </section>
@@ -2538,7 +2542,7 @@ error influences the type of the shutdown. Emergency shutdowns are caused by err
       
     </aside>
   </div>
-</div><script src="../../../../_static/documentation_options.js?v=a411bffd"></script>
+</div><script src="../../../../_static/documentation_options.js?v=46a73e27"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>

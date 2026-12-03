@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../_static/everest_icon-color.png" as="image">
 
     <link rel="shortcut icon" href="../_static/favicon.png"><!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>Contributing to EVerest - EVerest Manual main@b4da026</title>
+        <title>Contributing to EVerest - EVerest Manual main@d909aca</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -164,7 +164,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">EVerest Manual main@b4da026</div></a>
+      <a href="../index.html"><div class="brand">EVerest Manual main@d909aca</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -188,7 +188,7 @@
     <img class="sidebar-logo" src="../_static/everest_icon-color.png" alt="Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">EVerest Manual main@b4da026</span>
+  <span class="sidebar-brand-text">EVerest Manual main@d909aca</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -849,13 +849,22 @@ stable releases. To trigger the automated backport workflow, maintainers add a
 label in the format <code class="docutils literal notranslate"><span class="pre">backport</span> <span class="pre">&lt;branch&gt;</span></code> (e.g. <code class="docutils literal notranslate"><span class="pre">backport</span> <span class="pre">stable/2026.02</span></code>).
 This automatically creates a cherry-pick PR targeting the specified branch once
 the original PR is merged. If the cherry-pick does not apply cleanly, the
-workflow comments on the original PR and the backport must be performed
-manually.</p></li>
+workflow opens the backport PR as a draft with the conflicts committed, to be
+resolved by hand.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">no-backport</span></code> records the decision that a PR is not backported.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">include-in-release</span></code> and <code class="docutils literal notranslate"><span class="pre">post-release</span></code> steer the merge window of the
 upcoming release.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">EVerestAPI</span> <span class="pre">changed</span></code>, <code class="docutils literal notranslate"><span class="pre">EVerestAPI</span> <span class="pre">breaking</span> <span class="pre">change</span></code>, <code class="docutils literal notranslate"><span class="pre">experimental</span></code> and
 <code class="docutils literal notranslate"><span class="pre">deprecation</span></code> track changes to the EVerest public API.</p></li>
 </ul>
+<p>Every bug fix PR against <code class="docutils literal notranslate"><span class="pre">main</span></code> needs a backport decision before it can be
+merged. A PR counts as a bug fix when its title has the type <code class="docutils literal notranslate"><span class="pre">fix</span></code>
+(<code class="docutils literal notranslate"><span class="pre">bugfix</span></code> and <code class="docutils literal notranslate"><span class="pre">hotfix</span></code> count as well). The <code class="docutils literal notranslate"><span class="pre">backport</span> <span class="pre">decision</span></code> check fails until the PR carries either a
+<code class="docutils literal notranslate"><span class="pre">backport</span> <span class="pre">&lt;branch&gt;</span></code> label or <code class="docutils literal notranslate"><span class="pre">no-backport</span></code>, and it also fails when it
+carries both. Setting labels needs triage permission, so as an author without
+it, say in the description whether the fix affects a stable release and a
+maintainer sets the label during review. PRs of any other type pass the check
+and can still be backported with a <code class="docutils literal notranslate"><span class="pre">backport</span> <span class="pre">&lt;branch&gt;</span></code> label.</p>
 <p>If you need a label that doesn’t exist, discuss with maintainers before creating it.</p>
 </section>
 <section id="coding-style">
@@ -948,7 +957,7 @@ infringement.</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=e18904f9"></script>
+</div><script src="../_static/documentation_options.js?v=cad12379"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

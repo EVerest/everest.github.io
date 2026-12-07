@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../../_static/everest_icon-color.png" as="image">
 
     <link rel="shortcut icon" href="../../_static/favicon.png"><!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>Breaking Changes Definition - EVerest Manual main@a186e64</title>
+        <title>Breaking Changes Definition - EVerest Manual main@728e121</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -164,7 +164,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">EVerest Manual main@a186e64</div></a>
+      <a href="../../index.html"><div class="brand">EVerest Manual main@728e121</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -188,7 +188,7 @@
     <img class="sidebar-logo" src="../../_static/everest_icon-color.png" alt="Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">EVerest Manual main@a186e64</span>
+  <span class="sidebar-brand-text">EVerest Manual main@728e121</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -249,6 +249,7 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../how-to-guides/choosing-version-and-upgrading.html">Choosing an EVerest Version</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../how-to-guides/compatibility-testing.html">Checking Compatibility Across Versions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../how-to-guides/pionix-belay-box.html">Pionix BelayBox</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../how-to-guides/integrate-tariff-and-cost.html">Integrate Tariff and Cost</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../how-to-guides/devcontainer-usage/index.html">Use the EVerest Development Container (devrd managed)</a></li>
@@ -787,6 +788,9 @@ removing an experimental component is <strong>not</strong> considered a breaking
 <li><p>Changing field semantics that affect expected behavior (e.g., units, value ranges)</p></li>
 <li><p>Adding <code class="docutils literal notranslate"><span class="pre">required</span></code> constraints to previously unconstrained fields</p></li>
 <li><p>Changing <code class="docutils literal notranslate"><span class="pre">enum</span></code> values or removing enum options</p></li>
+<li><p>Adding a constraint (e.g., <code class="docutils literal notranslate"><span class="pre">minimum</span></code>, <code class="docutils literal notranslate"><span class="pre">enum</span></code>, <code class="docutils literal notranslate"><span class="pre">pattern</span></code>) to a previously unconstrained field of a message that
+clients send</p></li>
+<li><p>Changing the <code class="docutils literal notranslate"><span class="pre">default</span></code> of a field of a message that clients send</p></li>
 </ul>
 <p><strong>Behavioral Changes:</strong></p>
 <ul class="simple">
@@ -828,6 +832,8 @@ breaks clients sending invalid data.</p>
 <li><p>Making a required field optional in messages that EVerest sends</p></li>
 <li><p>Adding new enum values</p></li>
 <li><p>Expanding valid value ranges (e.g., <code class="docutils literal notranslate"><span class="pre">minimum:</span> <span class="pre">0</span></code> → <code class="docutils literal notranslate"><span class="pre">minimum:</span> <span class="pre">-10</span></code>)</p></li>
+<li><p>Removing an <code class="docutils literal notranslate"><span class="pre">enum</span></code> constraint</p></li>
+<li><p>Adding a constraint to a field of a message that EVerest sends</p></li>
 </ul>
 <p><strong>Documentation:</strong></p>
 <ul class="simple">
@@ -866,9 +872,11 @@ providing equivalent functionality. The interfaces and types it provides are int
 <li><p>Changing the meaning or behavior of an option (e.g., units, semantics)</p></li>
 <li><p>Changing default values that affect runtime behavior</p></li>
 <li><p>Narrowing acceptable value ranges (e.g., 0-100 → 1-100)</p></li>
+<li><p>Adding a value range or <code class="docutils literal notranslate"><span class="pre">enum</span></code> to a previously unconstrained option</p></li>
 </ul>
 <p><strong>Modules:</strong></p>
 <ul class="simple">
+<li><p>Changing the interface of an implementation a module provides or requires, so that existing connections no longer match</p></li>
 <li><p>Removing a module name that a configuration may reference, without providing a replacement of equivalent functionality
 under the same name</p></li>
 <li><p>Renaming a module so that the original name is no longer available</p></li>
@@ -974,6 +982,7 @@ moving the previous implementation to <code class="docutils literal notranslate"
 <ul class="simple">
 <li><p><a class="reference internal" href="releases-and-versioning.html#project-release-and-versioning"><span class="std std-ref">Releases and Versioning of EVerest</span></a></p></li>
 <li><p><a class="reference internal" href="deprecation-policy.html#project-deprecation-policy"><span class="std std-ref">Deprecation Policy for EVerest</span></a></p></li>
+<li><p><a class="reference internal" href="../../how-to-guides/compatibility-testing.html#htg-compatibility-testing"><span class="std std-ref">Checking Compatibility Across Versions</span></a>, the automated checks that apply these definitions</p></li>
 </ul>
 <p>For questions about breaking changes or to report potential compatibility issues, please contact the EVerest
 maintainers via Zulip.</p>
@@ -1085,7 +1094,7 @@ maintainers via Zulip.</p>
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=9b7c5b41"></script>
+</div><script src="../../_static/documentation_options.js?v=5a2ff02b"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

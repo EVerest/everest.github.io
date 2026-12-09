@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../../_static/everest_icon-color.png" as="image">
 
     <link rel="shortcut icon" href="../../_static/favicon.png"><!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>ocpp - EVerest Manual main@bd7b9e5</title>
+        <title>ocpp - EVerest Manual main@eeb28a2</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -164,7 +164,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">EVerest Manual main@bd7b9e5</div></a>
+      <a href="../../index.html"><div class="brand">EVerest Manual main@eeb28a2</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -188,7 +188,7 @@
     <img class="sidebar-logo" src="../../_static/everest_icon-color.png" alt="Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">EVerest Manual main@bd7b9e5</span>
+  <span class="sidebar-brand-text">EVerest Manual main@eeb28a2</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -781,6 +781,14 @@
 <div class="line-block">
 <div class="line">A serialized OCPP message, published when callback logging is activated</div>
 </div>
+<div class="line"><strong>remote_start_validation_request</strong>: <em>object</em>  (<a class="reference internal" href="../types/ocpp.html#ocpp-remotestartvalidationrequest"><span class="std std-ref">ocpp-RemoteStartValidationRequest</span></a>)</div>
+<div class="line-block">
+<div class="line">Published for RemoteStartTransaction.req (OCPP 1.6) and RequestStartTransactionRequest (OCPP 2.x) after the Charging Station’s own checks have passed, if the validation of remote starts is enabled. The request is rejected unless remote_start_verdict accepts it in time; OCPP communication is blocked until then.</div>
+</div>
+<div class="line"><strong>remote_start_result</strong>: <em>object</em>  (<a class="reference internal" href="../types/ocpp.html#ocpp-remotestartresult"><span class="std std-ref">ocpp-RemoteStartResult</span></a>)</div>
+<div class="line-block">
+<div class="line">Reports what the CSMS was told for a request that was published as remote_start_validation_request. The result can be Rejected although the request was accepted, for example when the verdict came too late.</div>
+</div>
 </div>
 </section>
 <section id="commands">
@@ -877,6 +885,18 @@
 <div class="line"><strong>array_item</strong>: <em>object</em>  (<a class="reference internal" href="../types/ocpp.html#ocpp-getvariableresult"><span class="std std-ref">ocpp-GetVariableResult</span></a>)</div>
 </div>
 </div>
+<div class="line"><strong>remote_start_verdict</strong>: <em>boolean</em></div>
+<div class="line-block">
+<div class="line">Accepts or rejects the remote start request that was published as remote_start_validation_request. A verdict that arrives after the request was given up on is not used.</div>
+<div class="line"><strong>verdict</strong>: <em>object</em> &lt;required&gt; (<a class="reference internal" href="../types/ocpp.html#ocpp-remotestartvalidationresponse"><span class="std std-ref">ocpp-RemoteStartValidationResponse</span></a>)</div>
+<div class="line-block">
+<div class="line">Verdict on the remote start request</div>
+</div>
+<div class="line"><strong>Result</strong>: <em>boolean</em></div>
+<div class="line-block">
+<div class="line">True if the verdict was used. False if no request with this request_id is waiting for a verdict: the id is unknown, the verdict came too late or a verdict was already given.</div>
+</div>
+</div>
 </div>
 </section>
 </section>
@@ -950,7 +970,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=9aa1f779"></script>
+</div><script src="../../_static/documentation_options.js?v=9b308278"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

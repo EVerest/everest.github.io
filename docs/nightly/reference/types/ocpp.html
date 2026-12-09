@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../../_static/everest_icon-color.png" as="image">
 
     <link rel="shortcut icon" href="../../_static/favicon.png"><!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>ocpp - EVerest Manual main@bd7b9e5</title>
+        <title>ocpp - EVerest Manual main@eeb28a2</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -164,7 +164,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">EVerest Manual main@bd7b9e5</div></a>
+      <a href="../../index.html"><div class="brand">EVerest Manual main@eeb28a2</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -188,7 +188,7 @@
     <img class="sidebar-logo" src="../../_static/everest_icon-color.png" alt="Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">EVerest Manual main@bd7b9e5</span>
+  <span class="sidebar-brand-text">EVerest Manual main@eeb28a2</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -1651,6 +1651,104 @@
 </div>
 </div>
 </div>
+<div class="line-block" id="ocpp-ocppprotocolversion">
+<div class="line"><strong>OcppProtocolVersion</strong>: <em>string</em></div>
+<div class="line-block">
+<div class="line">OCPP protocol version of a request</div>
+<div class="line">enum:</div>
+<div class="line-block">
+<div class="line">- v16</div>
+<div class="line">- v201</div>
+<div class="line">- v21</div>
+</div>
+</div>
+</div>
+<div class="line-block" id="ocpp-remotestartvalidationstatus">
+<div class="line"><strong>RemoteStartValidationStatus</strong>: <em>string</em></div>
+<div class="line-block">
+<div class="line">Verdict on a remote start request</div>
+<div class="line">enum:</div>
+<div class="line-block">
+<div class="line">- Accepted</div>
+<div class="line">- Rejected</div>
+</div>
+</div>
+</div>
+<div class="line-block" id="ocpp-remotestartvalidationrequest">
+<div class="line"><strong>RemoteStartValidationRequest</strong>: <em>object</em></div>
+<div class="line-block">
+<div class="line">A remote start request from the CSMS, to be accepted or rejected</div>
+<div class="line">properties:</div>
+<div class="line-block">
+<div class="line"><strong>request_id</strong>: <em>string</em> &lt;required&gt;</div>
+<div class="line-block">
+<div class="line">Unique id of this validation request (UUID)</div>
+</div>
+<div class="line"><strong>ocpp_version</strong>: <em>string</em> &lt;required&gt; (<a class="reference internal" href="#ocpp-ocppprotocolversion"><span class="std std-ref">ocpp-OcppProtocolVersion</span></a>)</div>
+<div class="line-block">
+<div class="line">OCPP protocol version the request was received with</div>
+</div>
+<div class="line"><strong>id_token</strong>: <em>object</em> &lt;required&gt; (<a class="reference internal" href="authorization.html#authorization-idtoken"><span class="std std-ref">authorization-IdToken</span></a>)</div>
+<div class="line-block">
+<div class="line">idTag (1.6) or idToken (2.x) of the request</div>
+</div>
+<div class="line"><strong>group_id_token</strong>: <em>object</em> &lt;optional&gt; (<a class="reference internal" href="authorization.html#authorization-idtoken"><span class="std std-ref">authorization-IdToken</span></a>)</div>
+<div class="line-block">
+<div class="line">groupIdToken of the request (2.x only)</div>
+</div>
+<div class="line"><strong>evse_id</strong>: <em>integer</em> &lt;optional&gt;</div>
+<div class="line-block">
+<div class="line">EVSE the request names: evseId (2.x) or the EVSE of connectorId (1.6). Absent if the request names none; any EVSE may then be used.</div>
+</div>
+<div class="line"><strong>remote_start_id</strong>: <em>integer</em> &lt;optional&gt;</div>
+<div class="line-block">
+<div class="line">remoteStartId of the request (2.x only)</div>
+</div>
+</div>
+</div>
+</div>
+<div class="line-block" id="ocpp-remotestartvalidationresponse">
+<div class="line"><strong>RemoteStartValidationResponse</strong>: <em>object</em></div>
+<div class="line-block">
+<div class="line">Verdict on a remote start request</div>
+<div class="line">properties:</div>
+<div class="line-block">
+<div class="line"><strong>request_id</strong>: <em>string</em> &lt;required&gt;</div>
+<div class="line-block">
+<div class="line">request_id of the validation request this verdict belongs to</div>
+</div>
+<div class="line"><strong>status</strong>: <em>string</em> &lt;required&gt; (<a class="reference internal" href="#ocpp-remotestartvalidationstatus"><span class="std std-ref">ocpp-RemoteStartValidationStatus</span></a>)</div>
+<div class="line-block">
+<div class="line">Whether the remote start request is accepted</div>
+</div>
+<div class="line"><strong>status_info</strong>: <em>object</em> &lt;optional&gt; (<a class="reference internal" href="#ocpp-statusinfotype"><span class="std std-ref">ocpp-StatusInfoType</span></a>)</div>
+<div class="line-block">
+<div class="line">Reason for the verdict. Sent as statusInfo in OCPP 2.x, logged only in 1.6.</div>
+</div>
+</div>
+</div>
+</div>
+<div class="line-block" id="ocpp-remotestartresult">
+<div class="line"><strong>RemoteStartResult</strong>: <em>object</em></div>
+<div class="line-block">
+<div class="line">What the CSMS was told for a remote start request that was published for validation</div>
+<div class="line">properties:</div>
+<div class="line-block">
+<div class="line"><strong>request_id</strong>: <em>string</em> &lt;required&gt;</div>
+<div class="line-block">
+<div class="line">request_id of the validation request</div>
+</div>
+<div class="line"><strong>status</strong>: <em>string</em> &lt;required&gt; (<a class="reference internal" href="#ocpp-remotestartvalidationstatus"><span class="std std-ref">ocpp-RemoteStartValidationStatus</span></a>)</div>
+<div class="line-block">
+<div class="line">Status of the response sent to the CSMS</div>
+</div>
+<div class="line"><strong>status_info</strong>: <em>object</em> &lt;optional&gt; (<a class="reference internal" href="#ocpp-statusinfotype"><span class="std std-ref">ocpp-StatusInfoType</span></a>)</div>
+<div class="line-block">
+<div class="line">Reason given by the Charging Station when the request was rejected</div>
+</div>
+</div>
+</div>
+</div>
 </section>
 
         </article>
@@ -1702,7 +1800,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=9aa1f779"></script>
+</div><script src="../../_static/documentation_options.js?v=9b308278"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

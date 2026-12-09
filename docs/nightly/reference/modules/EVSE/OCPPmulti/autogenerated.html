@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../../../../_static/everest_icon-color.png" as="image">
 
     <link rel="shortcut icon" href="../../../../_static/favicon.png"><!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>OCPPmulti - EVerest Manual main@bd7b9e5</title>
+        <title>OCPPmulti - EVerest Manual main@eeb28a2</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
@@ -164,7 +164,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../../../index.html"><div class="brand">EVerest Manual main@bd7b9e5</div></a>
+      <a href="../../../../index.html"><div class="brand">EVerest Manual main@eeb28a2</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -188,7 +188,7 @@
     <img class="sidebar-logo" src="../../../../_static/everest_icon-color.png" alt="Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">EVerest Manual main@bd7b9e5</span>
+  <span class="sidebar-brand-text">EVerest Manual main@eeb28a2</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -1038,6 +1038,56 @@ to the CSMS. This also covers the validation of Plug&amp;Charge authorization re
 <p><strong>Interface</strong>: <a class="reference internal" href="../../../interfaces/ocpp.html#everest-interfaces-ocpp"><span class="std std-ref">ocpp</span></a></p>
 <p>Provides an API to control the OCPP service and to set and get OCPP-specific data, independently of the active
 protocol version.</p>
+<section id="remote-start-validation">
+<span id="handwritten-ocppmulti-remote-start-validation"></span><h5>Remote start validation<a class="headerlink" href="#remote-start-validation" title="Link to this heading">¶</a></h5>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The remote start validation is currently <strong>experimental</strong>: the configuration keys
+<code class="docutils literal notranslate"><span class="pre">RemoteStartValidationEnabled</span></code> and <code class="docutils literal notranslate"><span class="pre">RemoteStartValidationTimeoutMs</span></code>, the topics of the <code class="docutils literal notranslate"><span class="pre">ocpp_consumer_API</span></code>
+module and the behavior described here may change without further notice. They are exempt from the stability
+guarantees and the deprecation period of the EVerest public API until promoted to stable (see
+<a class="reference internal" href="../../../../project/releases/deprecation-policy.html#project-experimental-components"><span class="std std-ref">Experimental Components</span></a>). The module logs a warning at startup when the validation is enabled.</p>
+</div>
+<p>Lets another module accept or reject a remote start of the CSMS (<strong>RemoteStartTransaction.req</strong> in OCPP 1.6,
+<strong>RequestStartTransactionRequest</strong> in OCPP 2.x) before the charging station answers it. The validation is switched
+on with the configuration key <code class="docutils literal notranslate"><span class="pre">RemoteStartValidationEnabled</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">false</span></code> (default): remote starts are answered as before.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">true</span></code>: every remote start that passed the checks of the charging station itself (connector available, not
+reserved for another token, valid charging profile) is published as <strong>remote_start_validation_request</strong>. The
+request names the id token and the EVSE if the CSMS named one. A module answers with the command
+<strong>remote_start_verdict</strong> and the <code class="docutils literal notranslate"><span class="pre">request_id</span></code> of the request. Only on <code class="docutils literal notranslate"><span class="pre">Accepted</span></code> the charging
+profile is installed and the token is handed to the authorization. On <code class="docutils literal notranslate"><span class="pre">Rejected</span></code> the CSMS receives <em>Rejected</em>;
+in OCPP 2.x the reason given with the verdict is sent as <code class="docutils literal notranslate"><span class="pre">statusInfo</span></code>, in OCPP 1.6 it is only logged.</p></li>
+</ul>
+<p>With the validation switched on, a remote start is rejected with the reason <code class="docutils literal notranslate"><span class="pre">ValidationTimeout</span></code> whenever no
+verdict arrives within <code class="docutils literal notranslate"><span class="pre">RemoteStartValidationTimeoutMs</span></code>, also when no module listens. <strong>remote_start_verdict</strong>
+returns <code class="docutils literal notranslate"><span class="pre">false</span></code> for a verdict that is not used: its <code class="docutils literal notranslate"><span class="pre">request_id</span></code> is unknown, it came too late, or the request
+already has a verdict.</p>
+<p>While a remote start waits for its verdict, the thread that handles messages of the CSMS is blocked: the charging
+station handles no other message of the CSMS, including the responses to its own requests. The wait ends with the
+verdict, at the latest after <code class="docutils literal notranslate"><span class="pre">RemoteStartValidationTimeoutMs</span></code> (100 to 500 ms, default 500).</p>
+<p>For every remote start that was published for validation, <strong>remote_start_result</strong> reports what the CSMS was told,
+with the <code class="docutils literal notranslate"><span class="pre">request_id</span></code> of the validation request. It is <em>Rejected</em> although the verdict was <em>Accepted</em> when the
+verdict came too late or, in OCPP 2.x, when the charging profile of the request could not be stored. In OCPP 2.x it
+is published after the response was handed over for sending, in OCPP 1.6 directly after the validation.</p>
+<p>The <a class="reference internal" href="../../API/EVerestAPI/ocpp_consumer_API/autogenerated.html#everest-modules-handwritten-ocpp-consumer-api"><span class="std std-ref">ocpp_consumer_API</span></a> module forwards the request, the
+verdict and the result for applications outside EVerest, on <code class="docutils literal notranslate"><span class="pre">e2m/remote_start_validation_request</span></code>,
+<code class="docutils literal notranslate"><span class="pre">m2e/remote_start_verdict</span></code> and <code class="docutils literal notranslate"><span class="pre">e2m/remote_start_result</span></code>. These topics are experimental. For such an
+application the following applies in addition:</p>
+<ul class="simple">
+<li><p>It has to answer from state it already has. It must not send a command of the API, such as
+<code class="docutils literal notranslate"><span class="pre">data_transfer_outgoing</span></code>, and wait for its reply before it sends the verdict: that reply cannot arrive while the
+remote start waits for its verdict.</p></li>
+<li><p>A command of the application that waits for the CSMS holds back the delivery of the application’s further
+messages until it has returned, the verdict included. A remote start that has to be validated meanwhile is
+rejected.</p></li>
+<li><p>With a <code class="docutils literal notranslate"><span class="pre">replyTo</span></code> header on the verdict, the application is told whether the verdict was used.</p></li>
+<li><p>Neither the request nor the result is cached, so they cannot be queried with a <code class="docutils literal notranslate"><span class="pre">get</span></code> topic.</p></li>
+<li><p>The communication check of the API module has no influence on the validation: an application that is not running
+is noticed only by the timeout of each request.</p></li>
+</ul>
+</section>
 </section>
 <section id="provides-session-cost">
 <h4>Provides: session_cost<a class="headerlink" href="#provides-session-cost" title="Link to this heading">¶</a></h4>
@@ -1949,6 +1999,16 @@ when switching to this module.</p>
 <div class="line-block">
 <div class="line">OCPP 1.6 NetworkConfiguration slot number that OCPP 1.6 connection details (CentralSystemURI, SecurityProfile, AuthorizationKey, HostName, ChargePointId) are migrated to during the one-time device model migration. Any existing attribute values in the target slot are overwritten, the slot’s OcppInterface is set to “Any” unless the component config sets an explicit attribute value (a “default” does not count), and OCPPCommCtrlr/ActiveNetworkProfile is pointed at the slot. The target slot must be defined in the component configuration: a NetworkConfiguration_&lt;N&gt; component config must exist for it (otherwise the migration of network connection details is skipped with an error log). The slot must also be listed in the OCPPCommCtrlr/NetworkConfigurationPriority value for the profile to be used, and in that variable’s valuesList for runtime priority writes naming the slot to be accepted (a warning is logged when either is missing). The shipped example configs cover the default slot 1. Set to 0 to skip migration of network connection details; the confirmed security profile (SecurityCtrlr/SecurityProfile) is still initialized from the legacy config’s SecurityProfile in that case.</div>
 </div>
+<div class="line"><strong>RemoteStartValidationEnabled</strong>: <em>boolean</em> &lt;optional&gt;</div>
+<div class="line"><em>default: False</em></div>
+<div class="line-block">
+<div class="line">OCPP 1.6 OCPP 2.0.1 Experimental: the key and the behavior of the validation may change without further notice. If true, every remote start request of the CSMS is published as remote_start_validation_request of the ocpp interface and rejected unless a module accepts it with the command remote_start_verdict within RemoteStartValidationTimeoutMs. If false (default), remote starts are answered without asking.</div>
+</div>
+<div class="line"><strong>RemoteStartValidationTimeoutMs</strong>: <em>integer</em> &lt;optional&gt;</div>
+<div class="line"><em>default: 500</em></div>
+<div class="line-block">
+<div class="line">OCPP 1.6 OCPP 2.0.1 Experimental: the key and its range may change without further notice. Time (milliseconds) a module has to accept or reject a remote start request of the CSMS when RemoteStartValidationEnabled is true. OCPP communication is blocked while a request waits for its verdict, at most for this time.</div>
+</div>
 <div class="line"><strong>RequestCompositeScheduleDurationS</strong>: <em>integer</em> &lt;optional&gt;</div>
 <div class="line"><em>default: 600</em></div>
 <div class="line-block">
@@ -2112,7 +2172,10 @@ when switching to this module.</p>
 <li><a class="reference internal" href="#provides-auth-validator">Provides: auth_validator</a></li>
 <li><a class="reference internal" href="#provides-auth-provider">Provides: auth_provider</a></li>
 <li><a class="reference internal" href="#provides-data-transfer">Provides: data_transfer</a></li>
-<li><a class="reference internal" href="#provides-ocpp-generic">Provides: ocpp_generic</a></li>
+<li><a class="reference internal" href="#provides-ocpp-generic">Provides: ocpp_generic</a><ul>
+<li><a class="reference internal" href="#remote-start-validation">Remote start validation</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#provides-session-cost">Provides: session_cost</a></li>
 <li><a class="reference internal" href="#requires-auth-1">Requires: auth (1)</a></li>
 <li><a class="reference internal" href="#requires-charger-information-0-1">Requires: charger_information (0-1)</a></li>
@@ -2176,7 +2239,7 @@ when switching to this module.</p>
       
     </aside>
   </div>
-</div><script src="../../../../_static/documentation_options.js?v=9aa1f779"></script>
+</div><script src="../../../../_static/documentation_options.js?v=9b308278"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>

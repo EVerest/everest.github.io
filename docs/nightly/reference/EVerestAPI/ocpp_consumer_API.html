@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../../_static/everest_icon-color.png" as="image">
 
     <link rel="shortcut icon" href="../../_static/favicon.png"><!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>ocpp_consumer_API - EVerest Manual main@bd7b9e5</title>
+        <title>ocpp_consumer_API - EVerest Manual main@eeb28a2</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -165,7 +165,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">EVerest Manual main@bd7b9e5</div></a>
+      <a href="../../index.html"><div class="brand">EVerest Manual main@eeb28a2</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -189,7 +189,7 @@
     <img class="sidebar-logo" src="../../_static/everest_icon-color.png" alt="Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">EVerest Manual main@bd7b9e5</span>
+  <span class="sidebar-brand-text">EVerest Manual main@eeb28a2</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -742,7 +742,7 @@
 <span id="everest-api-ocpp-consumer-api"></span><h1>ocpp_consumer_API<a class="headerlink" href="#ocpp-consumer-api" title="Link to this heading">¶</a></h1>
 <div class="everest-api overview docutils container">
 <div class="facts">
-<span class="chip"><span class="s-label">version</span> 1.1.0</span><span class="chip"><span class="s-label">AsyncAPI</span> 3.0.0</span>
+<span class="chip"><span class="s-label">version</span> 1.2.0</span><span class="chip"><span class="s-label">AsyncAPI</span> 3.0.0</span>
 <span class="chip"><span class="s-label">content type</span> application/json</span><span class="chip"><span class="s-label">license</span> <a href="https://opensource.org/licenses/Apache-2.0">Apache-2.0</a></span><span class="chip tag">EVerest</span><span class="chip tag">OCPP</span></div><div class="lead docutils container">
 <p>EVerest API definition for ocpp (consumer)</p>
 </div>
@@ -750,9 +750,9 @@
 <p class="spec-file">Specification: <code>ocpp_consumer_API.yaml</code> · <code>pionix:de:everest:ocpp_consumer_API</code></p>
 <div class="legend">
 <span><span class="badge send" title="Published by the client, consumed by EVerest">send</span>
- the client publishes, EVerest consumes (18)</span>
+ the client publishes, EVerest consumes (19)</span>
 <span><span class="badge receive" title="Published by EVerest, consumed by the client">receive</span>
- EVerest publishes, the client consumes (25)</span>
+ EVerest publishes, the client consumes (28)</span>
 </div></div>
 <section id="servers">
 <h2>Servers<a class="headerlink" href="#servers" title="Link to this heading">¶</a></h2>
@@ -808,6 +808,95 @@ Answers <a href="#everest-api-ocpp-consumer-api-op-receive-request-data-transfer
   &#34;custom_data&#34;: {
     &#34;vendor_id&#34;: &#34;string&#34;,
     &#34;data&#34;: &#34;string&#34;
+  }
+}</code></pre>
+</figure>
+</div>
+</div>
+
+</div>
+</details></div>
+</section>
+<section id="send-request-remote-start-verdict">
+<span id="everest-api-ocpp-consumer-api-op-send-request-remote-start-verdict"></span><h4>send_request_remote_start_verdict<a class="headerlink" href="#send-request-remote-start-verdict" title="Link to this heading">¶</a></h4>
+<div class="everest-api op send docutils container">
+<div class="op-head">
+<span class="badge send" title="Published by the client, consumed by EVerest">send</span>
+
+<span class="badge experimental" title="Exempt from the stability guarantees">experimental</span><span class="op-title">Send the verdict on a remote start request</span></div>
+<p class="callout-inline">Experimental since 2027.04.0: may change or be removed in any release without deprecation.</p>
+<dl class="op-facts">
+<dt>Topic</dt>
+<dd><code class="topic" data-copy="everest_api/1/ocpp_consumer/{module_id}/m2e/remote_start_verdict">everest_api/1/ocpp_consumer/{module_id}/m2e/remote_start_verdict</code></dd>
+<dt>Reply</dt>
+<dd>Sent to <code>$message.header#/replyTo</code> as <a href="#everest-api-ocpp-consumer-api-op-receive-reply-remote-start-verdict">receive_reply_remote_start_verdict</a>.</dd>
+</dl><p>Direction: Module to EVerest</p>
+<details class="msg">
+<summary><span class="msg-label">Message</span> <span class="msg-name">Send the verdict on a remote start request</span> <code class="ctype">application/json</code></summary>
+<div class="msg-body">
+<p class="msg-ref">Message <a href="#msg-send_request_remote_start_verdict"><code>send_request_remote_start_verdict</code></a></p>
+<div class="msg-summary"><p>Accepts or rejects the remote start request with the given request_id.</p></div><div class="msg-grid">
+<div>
+<p class="msg-section">Payload</p>
+<div class="s-root">
+<div class="s-head"><span class="s-type">object</span></div>
+<ul class="s-tree">
+<li>
+<details class="s-node">
+<summary><span class="s-name">headers</span><span class="s-type">object</span>
+</summary>
+<ul class="s-tree">
+<li>
+<div class="s-leaf">
+<div class="s-head"><span class="s-name">replyTo</span><span class="s-type">string</span>
+</div>
+<div class="s-desc"><p>Address to send the response to. Omit it to discard the response. An invalid address, see the EVerest API explanation, rejects the request.</p></div><div class="s-constraints"><span class="chip"><span class="s-label">min length</span> 1</span></div>
+
+</div>
+</li>
+
+</ul>
+
+</details>
+</li>
+
+<li>
+<details class="s-node" data-inline="schema-RemoteStartValidationResponse">
+<summary><span class="s-name">payload</span><span class="s-type">object</span>
+<span class="s-req">required</span><a class="s-ref" href="#schema-RemoteStartValidationResponse" title="ocpp_consumer_API.yaml">RemoteStartValidationResponse</a></summary>
+<div class="s-desc"><p>Verdict on a remote start request</p></div><p class="s-inline"><a href="#schema-RemoteStartValidationResponse">Definition of RemoteStartValidationResponse</a></p>
+</details>
+</li>
+
+</ul>
+
+</div>
+
+</div>
+<div>
+<p class="msg-section">Examples</p>
+<figure class="example">
+<figcaption>Accept</figcaption>
+<pre data-copy-block><code>{
+  &#34;headers&#34;: {
+    &#34;replyTo&#34;: &#34;everest_api/1/{interface_type}/{module_id}/e2m/{operation_name}/{uuid}&#34;
+  },
+  &#34;payload&#34;: {
+    &#34;request_id&#34;: &#34;4f1c2f0e-7b0a-4f5e-9d53-0a3c1c3b9a77&#34;,
+    &#34;status&#34;: &#34;Accepted&#34;
+  }
+}</code></pre>
+</figure>
+<figure class="example">
+<figcaption>Reject with a reason</figcaption>
+<pre data-copy-block><code>{
+  &#34;payload&#34;: {
+    &#34;request_id&#34;: &#34;4f1c2f0e-7b0a-4f5e-9d53-0a3c1c3b9a77&#34;,
+    &#34;status&#34;: &#34;Rejected&#34;,
+    &#34;status_info&#34;: {
+      &#34;reason_code&#34;: &#34;SiteBusy&#34;,
+      &#34;additional_info&#34;: &#34;string&#34;
+    }
   }
 }</code></pre>
 </figure>
@@ -2024,6 +2113,140 @@ Answers <a href="#everest-api-ocpp-consumer-api-op-receive-request-data-transfer
 </div>
 </details></div>
 </section>
+<section id="receive-remote-start-validation-request">
+<span id="everest-api-ocpp-consumer-api-op-receive-remote-start-validation-request"></span><h4>receive_remote_start_validation_request<a class="headerlink" href="#receive-remote-start-validation-request" title="Link to this heading">¶</a></h4>
+<div class="everest-api op receive docutils container">
+<div class="op-head">
+<span class="badge receive" title="Published by EVerest, consumed by the client">receive</span>
+
+<span class="badge experimental" title="Exempt from the stability guarantees">experimental</span><span class="op-title">Receive a remote start request of the CSMS that is waiting for a verdict</span></div>
+<p class="callout-inline">Experimental since 2027.04.0: may change or be removed in any release without deprecation.</p>
+<dl class="op-facts">
+<dt>Topic</dt>
+<dd><code class="topic" data-copy="everest_api/1/ocpp_consumer/{module_id}/e2m/remote_start_validation_request">everest_api/1/ocpp_consumer/{module_id}/e2m/remote_start_validation_request</code></dd>
+</dl><p>Direction: EVerest to Module. OCPP communication is blocked until the verdict arrives. Send remote_start_verdict at once, from state you already have. No verdict within RemoteStartValidationTimeoutMs of OCPPmulti means Rejected.</p>
+<details class="msg">
+<summary><span class="msg-label">Message</span> <span class="msg-name">Receive a request to validate a remote start</span> <code class="ctype">application/json</code></summary>
+<div class="msg-body">
+<p class="msg-ref">Message <a href="#msg-receive_remote_start_validation_request"><code>receive_remote_start_validation_request</code></a></p>
+<div class="msg-summary"><p>A remote start request of the CSMS that is waiting for a verdict.</p></div><div class="msg-grid">
+<div>
+<p class="msg-section">Payload</p>
+<details class="s-node s-top" data-inline="schema-RemoteStartValidationRequest" open>
+<summary><span class="s-type">object</span> <a class="s-ref" href="#schema-RemoteStartValidationRequest" title="ocpp_consumer_API.yaml">RemoteStartValidationRequest</a></summary>
+<div class="s-desc"><p>A remote start request from the CSMS, to be accepted or rejected</p></div><p class="s-inline"><a href="#schema-RemoteStartValidationRequest">Definition of RemoteStartValidationRequest</a></p>
+</details>
+
+</div>
+<div>
+<p class="msg-section">Example</p>
+<figure class="example">
+<figcaption>OCPP 2.0.1 request naming an EVSE</figcaption>
+<pre data-copy-block><code>{
+  &#34;request_id&#34;: &#34;4f1c2f0e-7b0a-4f5e-9d53-0a3c1c3b9a77&#34;,
+  &#34;ocpp_version&#34;: &#34;v201&#34;,
+  &#34;id_token&#34;: {
+    &#34;value&#34;: &#34;DEADBEEF&#34;,
+    &#34;type&#34;: &#34;ISO14443&#34;
+  },
+  &#34;evse_id&#34;: 1,
+  &#34;remote_start_id&#34;: 42
+}</code></pre>
+</figure>
+</div>
+</div>
+
+</div>
+</details></div>
+</section>
+<section id="receive-reply-remote-start-verdict">
+<span id="everest-api-ocpp-consumer-api-op-receive-reply-remote-start-verdict"></span><h4>receive_reply_remote_start_verdict<a class="headerlink" href="#receive-reply-remote-start-verdict" title="Link to this heading">¶</a></h4>
+<div class="everest-api op receive docutils container">
+<div class="op-head">
+<span class="badge receive" title="Published by EVerest, consumed by the client">receive</span>
+
+<span class="badge experimental" title="Exempt from the stability guarantees">experimental</span><span class="op-title">Receive whether the verdict was used</span></div>
+<p class="callout-inline">Experimental since 2027.04.0: may change or be removed in any release without deprecation.</p>
+<dl class="op-facts">
+<dt>Topic</dt>
+<dd>Dynamic: the <code>replyTo</code> address from the request's headers.
+Answers <a href="#everest-api-ocpp-consumer-api-op-send-request-remote-start-verdict">send_request_remote_start_verdict</a>.</dd>
+</dl><details class="msg">
+<summary><span class="msg-label">Message</span> <span class="msg-name">Reply to the verdict on a remote start request</span> <code class="ctype">application/json</code></summary>
+<div class="msg-body">
+<p class="msg-ref">Message <a href="#msg-receive_reply_remote_start_verdict"><code>receive_reply_remote_start_verdict</code></a></p>
+<div class="msg-summary"><p>True if the verdict was used. False if no request with this request_id is waiting for a verdict: the id is unknown, the verdict came too late or a verdict was already given.</p></div><div class="msg-grid">
+<div>
+<p class="msg-section">Payload</p>
+<div class="s-root">
+<div class="s-head"><span class="s-type">boolean</span></div>
+
+</div>
+
+</div>
+<div>
+<p class="msg-section">Example</p>
+<figure class="example">
+<figcaption>The verdict was used</figcaption>
+<pre data-copy-block><code>true</code></pre>
+</figure>
+</div>
+</div>
+
+</div>
+</details></div>
+</section>
+<section id="receive-remote-start-result">
+<span id="everest-api-ocpp-consumer-api-op-receive-remote-start-result"></span><h4>receive_remote_start_result<a class="headerlink" href="#receive-remote-start-result" title="Link to this heading">¶</a></h4>
+<div class="everest-api op receive docutils container">
+<div class="op-head">
+<span class="badge receive" title="Published by EVerest, consumed by the client">receive</span>
+
+<span class="badge experimental" title="Exempt from the stability guarantees">experimental</span><span class="op-title">Final result of a remote start</span></div>
+<p class="callout-inline">Experimental since 2027.04.0: may change or be removed in any release without deprecation.</p>
+<dl class="op-facts">
+<dt>Topic</dt>
+<dd><code class="topic" data-copy="everest_api/1/ocpp_consumer/{module_id}/e2m/remote_start_result">everest_api/1/ocpp_consumer/{module_id}/e2m/remote_start_result</code></dd>
+</dl><p>Direction: EVerest to Module. Published for every remote start request the application was asked to validate: what the CSMS was told. It can be Rejected although the application accepted the request.</p>
+<details class="msg">
+<summary><span class="msg-label">Message</span> <span class="msg-name">Receive the final result of a remote start</span> <code class="ctype">application/json</code></summary>
+<div class="msg-body">
+<p class="msg-ref">Message <a href="#msg-receive_remote_start_result"><code>receive_remote_start_result</code></a></p>
+<div class="msg-summary"><p>What the CSMS was told for a remote start request the application was asked to validate</p></div><div class="msg-grid">
+<div>
+<p class="msg-section">Payload</p>
+<details class="s-node s-top" data-inline="schema-RemoteStartResult" open>
+<summary><span class="s-type">object</span> <a class="s-ref" href="#schema-RemoteStartResult" title="ocpp_consumer_API.yaml">RemoteStartResult</a></summary>
+<div class="s-desc"><p>What the CSMS was told for a remote start request that was passed to the application</p></div><p class="s-inline"><a href="#schema-RemoteStartResult">Definition of RemoteStartResult</a></p>
+</details>
+
+</div>
+<div>
+<p class="msg-section">Examples</p>
+<figure class="example">
+<figcaption>The remote start was accepted</figcaption>
+<pre data-copy-block><code>{
+  &#34;request_id&#34;: &#34;4f1c2f0e-7b0a-4f5e-9d53-0a3c1c3b9a77&#34;,
+  &#34;status&#34;: &#34;Accepted&#34;
+}</code></pre>
+</figure>
+<figure class="example">
+<figcaption>The verdict of the application came too late</figcaption>
+<pre data-copy-block><code>{
+  &#34;request_id&#34;: &#34;4f1c2f0e-7b0a-4f5e-9d53-0a3c1c3b9a77&#34;,
+  &#34;status&#34;: &#34;Rejected&#34;,
+  &#34;status_info&#34;: {
+    &#34;reason_code&#34;: &#34;ValidationTimeout&#34;,
+    &#34;additional_info&#34;: &#34;No verdict on the remote start request in time&#34;
+  }
+}</code></pre>
+</figure>
+</div>
+</div>
+
+</div>
+</details></div>
+</section>
 <section id="receive-reply-data-transfer-outgoing">
 <span id="everest-api-ocpp-consumer-api-op-receive-reply-data-transfer-outgoing"></span><h4>receive_reply_data_transfer_outgoing<a class="headerlink" href="#receive-reply-data-transfer-outgoing" title="Link to this heading">¶</a></h4>
 <div class="everest-api op receive docutils container">
@@ -3203,6 +3426,26 @@ Answers <a href="#everest-api-ocpp-consumer-api-op-send-request-get-ocpp-message
 <td><code>send_reply_data_transfer_incoming</code><br><span class="muted">Reply to data transfer request</span></td>
 <td><p>Reply to the request to transfer data</p></td>
 <td><a href="#everest-api-ocpp-consumer-api-op-send-reply-data-transfer-incoming">send_reply_data_transfer_incoming</a></td>
+</tr>
+<tr id="msg-receive_remote_start_validation_request">
+<td><code>receive_remote_start_validation_request</code><br><span class="muted">Receive a request to validate a remote start</span></td>
+<td><p>A remote start request of the CSMS that is waiting for a verdict.</p></td>
+<td><a href="#everest-api-ocpp-consumer-api-op-receive-remote-start-validation-request">receive_remote_start_validation_request</a></td>
+</tr>
+<tr id="msg-send_request_remote_start_verdict">
+<td><code>send_request_remote_start_verdict</code><br><span class="muted">Send the verdict on a remote start request</span></td>
+<td><p>Accepts or rejects the remote start request with the given request_id.</p></td>
+<td><a href="#everest-api-ocpp-consumer-api-op-send-request-remote-start-verdict">send_request_remote_start_verdict</a></td>
+</tr>
+<tr id="msg-receive_reply_remote_start_verdict">
+<td><code>receive_reply_remote_start_verdict</code><br><span class="muted">Reply to the verdict on a remote start request</span></td>
+<td><p>True if the verdict was used. False if no request with this request_id is waiting for a verdict: the id is unknown, the verdict came too late or a verdict was already given.</p></td>
+<td><a href="#everest-api-ocpp-consumer-api-op-receive-reply-remote-start-verdict">receive_reply_remote_start_verdict</a></td>
+</tr>
+<tr id="msg-receive_remote_start_result">
+<td><code>receive_remote_start_result</code><br><span class="muted">Receive the final result of a remote start</span></td>
+<td><p>What the CSMS was told for a remote start request the application was asked to validate</p></td>
+<td><a href="#everest-api-ocpp-consumer-api-op-receive-remote-start-result">receive_remote_start_result</a></td>
 </tr>
 <tr id="msg-send_request_data_transfer_outgoing">
 <td><code>send_request_data_transfer_outgoing</code><br><span class="muted">Request data transfer</span></td>
@@ -4890,6 +5133,242 @@ Answers <a href="#everest-api-ocpp-consumer-api-op-send-request-get-ocpp-message
 </div>
 
 </details>
+<details class="schema" id="schema-OcppProtocolVersion">
+<summary><span class="s-name">OcppProtocolVersion</span> <span class="s-type">string</span><a class="anchor" href="#schema-OcppProtocolVersion" aria-label="Link to this definition">¶</a></summary>
+<div class="s-root">
+<div class="s-head"><span class="s-type">string</span></div>
+<div class="s-desc"><p>OCPP protocol version of a request</p></div><div class="s-enum"><span class="s-label">enum</span><code>v16</code><code>v201</code><code>v21</code></div>
+
+</div>
+
+</details>
+<details class="schema" id="schema-RemoteStartValidationStatus">
+<summary><span class="s-name">RemoteStartValidationStatus</span> <span class="s-type">string</span><a class="anchor" href="#schema-RemoteStartValidationStatus" aria-label="Link to this definition">¶</a></summary>
+<div class="s-root">
+<div class="s-head"><span class="s-type">string</span></div>
+<div class="s-desc"><p>Verdict on a remote start request</p></div><div class="s-enum"><span class="s-label">enum</span><code>Accepted</code><code>Rejected</code></div>
+
+</div>
+
+</details>
+<details class="schema" id="schema-RemoteStartValidationRequest">
+<summary><span class="s-name">RemoteStartValidationRequest</span> <span class="s-type">object</span><a class="anchor" href="#schema-RemoteStartValidationRequest" aria-label="Link to this definition">¶</a></summary>
+<div class="s-root">
+<div class="s-head"><span class="s-type">object</span></div>
+<div class="s-desc"><p>A remote start request from the CSMS, to be accepted or rejected</p></div><p class="s-note">Additional properties allowed.</p>
+<ul class="s-tree">
+<li>
+<div class="s-leaf">
+<div class="s-head"><span class="s-name">request_id</span><span class="s-type">string</span>
+<span class="s-req">required</span></div>
+<div class="s-desc"><p>Unique id of this validation request (UUID); to be repeated in the verdict</p></div>
+</div>
+</li>
+
+<li>
+<div class="s-leaf">
+<div class="s-head"><span class="s-name">ocpp_version</span><span class="s-type">string</span>
+<span class="s-req">required</span><a class="s-ref" href="#schema-OcppProtocolVersion" title="ocpp_consumer_API.yaml">OcppProtocolVersion</a></div>
+<div class="s-desc"><p>OCPP protocol version the request was received with</p></div><div class="s-enum"><span class="s-label">enum</span><code>v16</code><code>v201</code><code>v21</code></div>
+
+</div>
+</li>
+
+<li>
+<details class="s-node" data-inline="schema-IdToken">
+<summary><span class="s-name">id_token</span><span class="s-type">object</span>
+<span class="s-req">required</span><a class="s-ref" href="#schema-IdToken" title="ocpp_consumer_API.yaml">IdToken</a></summary>
+<div class="s-desc"><p>idTag (1.6) or idToken (2.x) of the request</p></div><p class="s-inline"><a href="#schema-IdToken">Definition of IdToken</a></p>
+</details>
+</li>
+
+<li>
+<details class="s-node" data-inline="schema-IdToken">
+<summary><span class="s-name">group_id_token</span><span class="s-type">object</span>
+<a class="s-ref" href="#schema-IdToken" title="ocpp_consumer_API.yaml">IdToken</a></summary>
+<div class="s-desc"><p>groupIdToken of the request (2.x only)</p></div><p class="s-inline"><a href="#schema-IdToken">Definition of IdToken</a></p>
+</details>
+</li>
+
+<li>
+<div class="s-leaf">
+<div class="s-head"><span class="s-name">evse_id</span><span class="s-type">integer</span>
+</div>
+<div class="s-desc"><p>EVSE the request names: evseId (2.x) or the EVSE of connectorId (1.6). Absent if the request names none; any EVSE may then be used.</p></div><div class="s-constraints"><span class="chip"><span class="s-label">min</span> 1</span></div>
+
+</div>
+</li>
+
+<li>
+<div class="s-leaf">
+<div class="s-head"><span class="s-name">remote_start_id</span><span class="s-type">integer</span>
+</div>
+<div class="s-desc"><p>remoteStartId of the request (2.x only)</p></div>
+</div>
+</li>
+
+</ul>
+
+</div>
+
+</details>
+<details class="schema" id="schema-RemoteStartValidationResponse">
+<summary><span class="s-name">RemoteStartValidationResponse</span> <span class="s-type">object</span><a class="anchor" href="#schema-RemoteStartValidationResponse" aria-label="Link to this definition">¶</a></summary>
+<div class="s-root">
+<div class="s-head"><span class="s-type">object</span></div>
+<div class="s-desc"><p>Verdict on a remote start request</p></div><p class="s-note">Additional properties allowed.</p>
+<ul class="s-tree">
+<li>
+<div class="s-leaf">
+<div class="s-head"><span class="s-name">request_id</span><span class="s-type">string</span>
+<span class="s-req">required</span></div>
+<div class="s-desc"><p>request_id of the validation request this verdict belongs to</p></div>
+</div>
+</li>
+
+<li>
+<div class="s-leaf">
+<div class="s-head"><span class="s-name">status</span><span class="s-type">string</span>
+<span class="s-req">required</span><a class="s-ref" href="#schema-RemoteStartValidationStatus" title="ocpp_consumer_API.yaml">RemoteStartValidationStatus</a></div>
+<div class="s-desc"><p>Whether the remote start request is accepted</p></div><div class="s-enum"><span class="s-label">enum</span><code>Accepted</code><code>Rejected</code></div>
+
+</div>
+</li>
+
+<li>
+<details class="s-node" data-inline="schema-StatusInfoType">
+<summary><span class="s-name">status_info</span><span class="s-type">object</span>
+<a class="s-ref" href="#schema-StatusInfoType" title="ocpp_consumer_API.yaml">StatusInfoType</a></summary>
+<div class="s-desc"><p>Reason for the verdict. Sent as statusInfo in OCPP 2.x, logged only in 1.6.</p></div><p class="s-inline"><a href="#schema-StatusInfoType">Definition of StatusInfoType</a></p>
+</details>
+</li>
+
+</ul>
+
+</div>
+
+</details>
+<details class="schema" id="schema-RemoteStartResult">
+<summary><span class="s-name">RemoteStartResult</span> <span class="s-type">object</span><a class="anchor" href="#schema-RemoteStartResult" aria-label="Link to this definition">¶</a></summary>
+<div class="s-root">
+<div class="s-head"><span class="s-type">object</span></div>
+<div class="s-desc"><p>What the CSMS was told for a remote start request that was passed to the application</p></div><p class="s-note">Additional properties allowed.</p>
+<ul class="s-tree">
+<li>
+<div class="s-leaf">
+<div class="s-head"><span class="s-name">request_id</span><span class="s-type">string</span>
+<span class="s-req">required</span></div>
+<div class="s-desc"><p>request_id of the validation request</p></div>
+</div>
+</li>
+
+<li>
+<div class="s-leaf">
+<div class="s-head"><span class="s-name">status</span><span class="s-type">string</span>
+<span class="s-req">required</span><a class="s-ref" href="#schema-RemoteStartValidationStatus" title="ocpp_consumer_API.yaml">RemoteStartValidationStatus</a></div>
+<div class="s-desc"><p>Status of the response sent to the CSMS</p></div><div class="s-enum"><span class="s-label">enum</span><code>Accepted</code><code>Rejected</code></div>
+
+</div>
+</li>
+
+<li>
+<details class="s-node" data-inline="schema-StatusInfoType">
+<summary><span class="s-name">status_info</span><span class="s-type">object</span>
+<a class="s-ref" href="#schema-StatusInfoType" title="ocpp_consumer_API.yaml">StatusInfoType</a></summary>
+<div class="s-desc"><p>Reason given by the Charging Station when the request was rejected</p></div><p class="s-inline"><a href="#schema-StatusInfoType">Definition of StatusInfoType</a></p>
+</details>
+</li>
+
+</ul>
+
+</div>
+
+</details>
+<details class="schema" id="schema-CustomIdToken">
+<summary><span class="s-name">CustomIdToken</span> <span class="s-type">object</span><a class="anchor" href="#schema-CustomIdToken" aria-label="Link to this definition">¶</a></summary>
+<div class="s-root">
+<div class="s-head"><span class="s-type">object</span></div>
+<div class="s-desc"><p>Type for a custom id token with a free-form type</p></div><p class="s-note">Additional properties allowed.</p>
+<ul class="s-tree">
+<li>
+<div class="s-leaf">
+<div class="s-head"><span class="s-name">value</span><span class="s-type">string</span>
+<span class="s-req">required</span></div>
+<div class="s-desc"><p>Arbitrary value of the IdToken</p></div><div class="s-constraints"><span class="chip"><span class="s-label">min length</span> 0</span><span class="chip"><span class="s-label">max length</span> 36</span></div>
+
+</div>
+</li>
+
+<li>
+<div class="s-leaf">
+<div class="s-head"><span class="s-name">type</span><span class="s-type">string</span>
+<span class="s-req">required</span></div>
+<div class="s-desc"><p>Custom type of the token</p></div><div class="s-constraints"><span class="chip"><span class="s-label">min length</span> 0</span><span class="chip"><span class="s-label">max length</span> 50</span></div>
+
+</div>
+</li>
+
+</ul>
+
+</div>
+
+</details>
+<details class="schema" id="schema-IdToken">
+<summary><span class="s-name">IdToken</span> <span class="s-type">object</span><a class="anchor" href="#schema-IdToken" aria-label="Link to this definition">¶</a></summary>
+<div class="s-root">
+<div class="s-head"><span class="s-type">object</span></div>
+<div class="s-desc"><p>Type for an id token</p></div><p class="s-note">Additional properties allowed.</p>
+<ul class="s-tree">
+<li>
+<div class="s-leaf">
+<div class="s-head"><span class="s-name">value</span><span class="s-type">string</span>
+<span class="s-req">required</span></div>
+<div class="s-desc"><p>Arbitrary value of the IdToken: This has to be printable case insensitive ascii</p></div><div class="s-constraints"><span class="chip"><span class="s-label">min length</span> 0</span><span class="chip"><span class="s-label">max length</span> 36</span></div>
+
+</div>
+</li>
+
+<li>
+<div class="s-leaf">
+<div class="s-head"><span class="s-name">type</span><span class="s-type">string</span>
+<span class="s-req">required</span><a class="s-ref" href="#schema-IdTokenType" title="ocpp_consumer_API.yaml">IdTokenType</a></div>
+<div class="s-desc"><p>Type of the token</p></div><div class="s-enum"><span class="s-label">enum</span><code>Central</code><code>eMAID</code><code>MacAddress</code><code>ISO14443</code><code>ISO15693</code><code>KeyCode</code><code>Local</code><code>NoAuthorization</code></div>
+
+</div>
+</li>
+
+<li>
+<details class="s-node">
+<summary><span class="s-name">additional_info</span><span class="s-type">array&lt;object&gt;</span>
+</summary>
+<div class="s-desc"><p>A list of additional custom id tokens than can be used for providing additional information for validation</p></div><ul class="s-tree">
+<li>
+<details class="s-node" data-inline="schema-CustomIdToken">
+<summary><span class="s-name">items</span><span class="s-type">object</span>
+<a class="s-ref" href="#schema-CustomIdToken" title="ocpp_consumer_API.yaml">CustomIdToken</a></summary>
+<div class="s-desc"><p>Type for a custom id token with a free-form type</p></div><p class="s-inline"><a href="#schema-CustomIdToken">Definition of CustomIdToken</a></p>
+</details>
+</li>
+
+</ul>
+
+</details>
+</li>
+
+</ul>
+
+</div>
+
+</details>
+<details class="schema" id="schema-IdTokenType">
+<summary><span class="s-name">IdTokenType</span> <span class="s-type">string</span><a class="anchor" href="#schema-IdTokenType" aria-label="Link to this definition">¶</a></summary>
+<div class="s-root">
+<div class="s-head"><span class="s-type">string</span></div>
+<div class="s-desc"><p>IdTokenType of the provided token. Required by OCPP2.0.1 to distinguish between different types of tokens.</p></div><div class="s-enum"><span class="s-label">enum</span><code>Central</code><code>eMAID</code><code>MacAddress</code><code>ISO14443</code><code>ISO15693</code><code>KeyCode</code><code>Local</code><code>NoAuthorization</code></div>
+
+</div>
+
+</details>
 <details class="schema" id="schema-CommunicationCheck">
 <summary><span class="s-name">CommunicationCheck</span> <span class="s-type">boolean</span><a class="anchor" href="#schema-CommunicationCheck" aria-label="Link to this definition">¶</a></summary>
 <div class="s-root">
@@ -4969,6 +5448,7 @@ Answers <a href="#everest-api-ocpp-consumer-api-op-send-request-get-ocpp-message
 <li><a class="reference internal" href="#operations">Operations</a><ul>
 <li><a class="reference internal" href="#client-to-everest">Client to EVerest</a><ul>
 <li><a class="reference internal" href="#send-reply-data-transfer-incoming">send_reply_data_transfer_incoming</a></li>
+<li><a class="reference internal" href="#send-request-remote-start-verdict">send_request_remote_start_verdict</a></li>
 <li><a class="reference internal" href="#send-request-data-transfer-outgoing">send_request_data_transfer_outgoing</a></li>
 <li><a class="reference internal" href="#send-request-get-variables">send_request_get_variables</a></li>
 <li><a class="reference internal" href="#send-request-set-variables">send_request_set_variables</a></li>
@@ -4990,6 +5470,9 @@ Answers <a href="#everest-api-ocpp-consumer-api-op-send-request-get-ocpp-message
 </li>
 <li><a class="reference internal" href="#everest-to-client">EVerest to client</a><ul>
 <li><a class="reference internal" href="#receive-request-data-transfer-incoming">receive_request_data_transfer_incoming</a></li>
+<li><a class="reference internal" href="#receive-remote-start-validation-request">receive_remote_start_validation_request</a></li>
+<li><a class="reference internal" href="#receive-reply-remote-start-verdict">receive_reply_remote_start_verdict</a></li>
+<li><a class="reference internal" href="#receive-remote-start-result">receive_remote_start_result</a></li>
 <li><a class="reference internal" href="#receive-reply-data-transfer-outgoing">receive_reply_data_transfer_outgoing</a></li>
 <li><a class="reference internal" href="#receive-reply-get-variables">receive_reply_get_variables</a></li>
 <li><a class="reference internal" href="#receive-reply-set-variables">receive_reply_set_variables</a></li>
@@ -5031,7 +5514,7 @@ Answers <a href="#everest-api-ocpp-consumer-api-op-send-request-get-ocpp-message
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=9aa1f779"></script>
+</div><script src="../../_static/documentation_options.js?v=9b308278"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

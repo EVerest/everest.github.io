@@ -567,3 +567,62 @@ OCPP types (OCPP1.6 and OCPP2.0.1). The types are based more on the type definit
 |    Transport of the network connection profile the connection uses
 |   **ocpp_version**: *string* <optional>
 |    OCPP protocol version in use on the connection (e.g. ocpp1.6, ocpp2.0.1 or ocpp2.1)
+
+.. _ocpp-OcppProtocolVersion:
+
+| **OcppProtocolVersion**: *string* 
+|  OCPP protocol version of a request
+|  enum:
+|    - v16
+|    - v201
+|    - v21
+
+.. _ocpp-RemoteStartValidationStatus:
+
+| **RemoteStartValidationStatus**: *string* 
+|  Verdict on a remote start request
+|  enum:
+|    - Accepted
+|    - Rejected
+
+.. _ocpp-RemoteStartValidationRequest:
+
+| **RemoteStartValidationRequest**: *object* 
+|  A remote start request from the CSMS, to be accepted or rejected
+|  properties:
+|   **request_id**: *string* <required>
+|    Unique id of this validation request (UUID)
+|   **ocpp_version**: *string* <required> (:ref:`ocpp-OcppProtocolVersion <ocpp-OcppProtocolVersion>`)
+|    OCPP protocol version the request was received with
+|   **id_token**: *object* <required> (:ref:`authorization-IdToken <authorization-IdToken>`)
+|    idTag (1.6) or idToken (2.x) of the request
+|   **group_id_token**: *object* <optional> (:ref:`authorization-IdToken <authorization-IdToken>`)
+|    groupIdToken of the request (2.x only)
+|   **evse_id**: *integer* <optional>
+|    EVSE the request names: evseId (2.x) or the EVSE of connectorId (1.6). Absent if the request names none; any EVSE may then be used.
+|   **remote_start_id**: *integer* <optional>
+|    remoteStartId of the request (2.x only)
+
+.. _ocpp-RemoteStartValidationResponse:
+
+| **RemoteStartValidationResponse**: *object* 
+|  Verdict on a remote start request
+|  properties:
+|   **request_id**: *string* <required>
+|    request_id of the validation request this verdict belongs to
+|   **status**: *string* <required> (:ref:`ocpp-RemoteStartValidationStatus <ocpp-RemoteStartValidationStatus>`)
+|    Whether the remote start request is accepted
+|   **status_info**: *object* <optional> (:ref:`ocpp-StatusInfoType <ocpp-StatusInfoType>`)
+|    Reason for the verdict. Sent as statusInfo in OCPP 2.x, logged only in 1.6.
+
+.. _ocpp-RemoteStartResult:
+
+| **RemoteStartResult**: *object* 
+|  What the CSMS was told for a remote start request that was published for validation
+|  properties:
+|   **request_id**: *string* <required>
+|    request_id of the validation request
+|   **status**: *string* <required> (:ref:`ocpp-RemoteStartValidationStatus <ocpp-RemoteStartValidationStatus>`)
+|    Status of the response sent to the CSMS
+|   **status_info**: *object* <optional> (:ref:`ocpp-StatusInfoType <ocpp-StatusInfoType>`)
+|    Reason given by the Charging Station when the request was rejected

@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../_static/everest_icon-color.png" as="image">
 
     <link rel="shortcut icon" href="../_static/favicon.png"><!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>Error Framework - EVerest Manual main@6d7de6d</title>
+        <title>Error Framework - EVerest Manual main@b593179</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -164,7 +164,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">EVerest Manual main@6d7de6d</div></a>
+      <a href="../index.html"><div class="brand">EVerest Manual main@b593179</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -188,7 +188,7 @@
     <img class="sidebar-logo" src="../_static/everest_icon-color.png" alt="Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">EVerest Manual main@6d7de6d</span>
+  <span class="sidebar-brand-text">EVerest Manual main@b593179</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -777,6 +777,11 @@ would print it, including a unit where one applies (e.g. <cite>85.3 degC</cite>)
 is passed on as is and never parsed by the framework. Raising an error
 truncates <cite>text_repr</cite> to 2500 characters. The ErrorHistory module stores
 it with the error.</p></li>
+<li><p>optional causes: the UUIDs of the errors this error is a consequence of. A
+module that raises an error in reaction to errors of its requirements names
+them in <cite>caused_by</cite>, so that a subscriber can tell which errors led to it.
+The framework passes the list on as is; it does not check that the errors
+exist or are still active.</p></li>
 </ul>
 </section>
 <section id="raise-an-error">
@@ -785,6 +790,17 @@ it with the error.</p></li>
 interface. There is one function <cite>raise_error</cite> that takes an error object as
 argument. The error object is an instance of the class <cite>Error</cite>. To create
 the initial error object, the <cite>ErrorFactory</cite> is used.</p>
+</section>
+<section id="update-an-error">
+<h4>Update an error<a class="headerlink" href="#update-an-error" title="Link to this heading">¶</a></h4>
+<p>The implementation that raised an error can change what it says about it while
+the error is active. The function <cite>update_error</cite> takes an error object and
+updates the active error with the same <cite>ErrorType</cite> and <cite>ErrorSubType</cite>: its
+message, description, vendor_id, trigger value and causes are replaced by
+those of the given object. The error stays the same active error; its uuid,
+origin, severity and timestamp do not change. The function returns <cite>false</cite> and
+does nothing if no such error is active.</p>
+<p>The function is currently only available for C++ modules.</p>
 </section>
 <section id="clear-an-error">
 <h4>Clear an error<a class="headerlink" href="#clear-an-error" title="Link to this heading">¶</a></h4>
@@ -811,6 +827,10 @@ The second callback is called when the error is cleared.</p>
 <p>The function <cite>subscribe_all_errors</cite> takes again two callback functions as
 arguments. The first callback is called when an error of any type is raised by
 the requirement. The second callback is called when an error is cleared.</p>
+<p>In C++ modules both functions take an optional third callback, which is called
+with the updated error object when an active error is updated. A subscriber
+that passes none is not notified of updates. The error state monitor of the
+requirement holds the updated error in both cases.</p>
 </section>
 <section id="subscribe-globally-to-all-errors">
 <h4>Subscribe globally to all errors<a class="headerlink" href="#subscribe-globally-to-all-errors" title="Link to this heading">¶</a></h4>
@@ -821,7 +841,8 @@ example for logging purposes or error reporting.</p>
 manifest file must be set to <cite>true</cite>.
 With this, the function <cite>subscribe_global_all_errors</cite> is added to the
 auto-generated code. This way the function can be used as the other subscribe
-functions, with two callback functions as arguments.</p>
+functions, with two callback functions as arguments and an optional third one
+for updates.</p>
 </section>
 <section id="the-errorfactory">
 <h4>The ErrorFactory<a class="headerlink" href="#the-errorfactory" title="Link to this heading">¶</a></h4>
@@ -957,6 +978,7 @@ documentation (see e.g. EvseManager or OCPP).</p>
 <li><a class="reference internal" href="#general">General</a><ul>
 <li><a class="reference internal" href="#the-error-class">The Error class</a></li>
 <li><a class="reference internal" href="#raise-an-error">Raise an error</a></li>
+<li><a class="reference internal" href="#update-an-error">Update an error</a></li>
 <li><a class="reference internal" href="#clear-an-error">Clear an error</a></li>
 <li><a class="reference internal" href="#subscribe-to-an-error">Subscribe to an error</a></li>
 <li><a class="reference internal" href="#subscribe-globally-to-all-errors">Subscribe globally to all errors</a></li>
@@ -983,7 +1005,7 @@ documentation (see e.g. EvseManager or OCPP).</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=c1c87e31"></script>
+</div><script src="../_static/documentation_options.js?v=7556a3d9"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

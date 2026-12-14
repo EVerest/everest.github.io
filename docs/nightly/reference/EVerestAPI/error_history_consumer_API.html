@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../../_static/everest_icon-color.png" as="image">
 
     <link rel="shortcut icon" href="../../_static/favicon.png"><!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>error_history_consumer_API - EVerest Manual main@6d7de6d</title>
+        <title>error_history_consumer_API - EVerest Manual main@b593179</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -165,7 +165,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">EVerest Manual main@6d7de6d</div></a>
+      <a href="../../index.html"><div class="brand">EVerest Manual main@b593179</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -189,7 +189,7 @@
     <img class="sidebar-logo" src="../../_static/everest_icon-color.png" alt="Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">EVerest Manual main@6d7de6d</span>
+  <span class="sidebar-brand-text">EVerest Manual main@b593179</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -742,7 +742,7 @@
 <span id="everest-api-error-history-consumer-api"></span><h1>error_history_consumer_API<a class="headerlink" href="#error-history-consumer-api" title="Link to this heading">¶</a></h1>
 <div class="everest-api overview docutils container">
 <div class="facts">
-<span class="chip"><span class="s-label">version</span> 1.1.0</span><span class="chip"><span class="s-label">AsyncAPI</span> 3.0.0</span>
+<span class="chip"><span class="s-label">version</span> 1.2.0</span><span class="chip"><span class="s-label">AsyncAPI</span> 3.0.0</span>
 <span class="chip"><span class="s-label">content type</span> application/json</span><span class="chip"><span class="s-label">license</span> <a href="https://opensource.org/licenses/Apache-2.0">Apache-2.0</a></span><span class="chip tag">EVerest</span><span class="chip tag">ErrorHistory</span></div><div class="lead docutils container">
 <p>EVerest API definition for error history (consumer)</p>
 </div>
@@ -750,9 +750,9 @@
 <p class="spec-file">Specification: <code>error_history_consumer_API.yaml</code> · <code>pionix:de:everest:error_history_consumer_API</code></p>
 <div class="legend">
 <span><span class="badge send" title="Published by the client, consumed by EVerest">send</span>
- the client publishes, EVerest consumes (5)</span>
+ the client publishes, EVerest consumes (6)</span>
 <span><span class="badge receive" title="Published by EVerest, consumed by the client">receive</span>
- EVerest publishes, the client consumes (7)</span>
+ EVerest publishes, the client consumes (9)</span>
 </div></div>
 <section id="servers">
 <h2>Servers<a class="headerlink" href="#servers" title="Link to this heading">¶</a></h2>
@@ -987,6 +987,69 @@
 <div class="msg-body">
 <p class="msg-ref">Message <a href="#msg-send_request_get_error_cleared"><code>send_request_get_error_raised</code></a></p>
 <div class="msg-summary"><p>Request the most recently published (latched) cleared errors.</p></div><div class="msg-grid">
+<div>
+<p class="msg-section">Payload</p>
+<div class="s-root">
+<div class="s-head"><span class="s-type">object</span></div>
+<ul class="s-tree">
+<li>
+<details class="s-node">
+<summary><span class="s-name">headers</span><span class="s-type">object</span>
+</summary>
+<ul class="s-tree">
+<li>
+<div class="s-leaf">
+<div class="s-head"><span class="s-name">replyTo</span><span class="s-type">string</span>
+</div>
+<div class="s-desc"><p>Address to send the response to. Omit it to discard the response. An invalid address, see the EVerest API explanation, rejects the request.</p></div><div class="s-constraints"><span class="chip"><span class="s-label">min length</span> 1</span></div>
+
+</div>
+</li>
+
+</ul>
+
+</details>
+</li>
+
+</ul>
+
+</div>
+
+</div>
+<div>
+<p class="msg-section">Example</p>
+<figure class="example">
+<figcaption>Example 1</figcaption>
+<pre data-copy-block><code>{
+  &#34;headers&#34;: {
+    &#34;replyTo&#34;: &#34;everest_api/1/{interface_type}/{module_id}/e2m/{operation_name}/{uuid}&#34;
+  }
+}</code></pre>
+</figure>
+</div>
+</div>
+
+</div>
+</details></div>
+</section>
+<section id="send-request-get-error-updated">
+<span id="everest-api-error-history-consumer-api-op-send-request-get-error-updated"></span><h4>send_request_get_error_updated<a class="headerlink" href="#send-request-get-error-updated" title="Link to this heading">¶</a></h4>
+<div class="everest-api op send docutils container">
+<div class="op-head">
+<span class="badge send" title="Published by the client, consumed by EVerest">send</span>
+
+<span class="op-title">Request updated errors</span></div>
+<dl class="op-facts">
+<dt>Topic</dt>
+<dd><code class="topic" data-copy="everest_api/1/error_history_consumer/{module_id}/m2e/error_updated/get">everest_api/1/error_history_consumer/{module_id}/m2e/error_updated/get</code></dd>
+<dt>Reply</dt>
+<dd>Sent to <code>$message.header#/replyTo</code> as <a href="#everest-api-error-history-consumer-api-op-receive-reply-get-error-updated">receive_reply_get_error_updated</a>.</dd>
+</dl><p>Request the most recently published (latched) error updated. The reply will be sent to the replyTo address specified in the message headers. If no latched value is available yet, a null payload will be sent.</p>
+<details class="msg">
+<summary><span class="msg-label">Message</span> <span class="msg-name">Request current updated errors</span> <code class="ctype">application/json</code></summary>
+<div class="msg-body">
+<p class="msg-ref">Message <a href="#msg-send_request_get_error_updated"><code>send_request_get_error_updated</code></a></p>
+<div class="msg-summary"><p>Request the most recently published (latched) updated errors.</p></div><div class="msg-grid">
 <div>
 <p class="msg-section">Payload</p>
 <div class="s-root">
@@ -1404,6 +1467,120 @@ Answers <a href="#everest-api-error-history-consumer-api-op-send-request-get-err
 </div>
 </details></div>
 </section>
+<section id="receive-error-updated">
+<span id="everest-api-error-history-consumer-api-op-receive-error-updated"></span><h4>receive_error_updated<a class="headerlink" href="#receive-error-updated" title="Link to this heading">¶</a></h4>
+<div class="everest-api op receive docutils container">
+<div class="op-head">
+<span class="badge receive" title="Published by EVerest, consumed by the client">receive</span>
+
+<span class="op-title">Receive updated error</span></div>
+<dl class="op-facts">
+<dt>Topic</dt>
+<dd><code class="topic" data-copy="everest_api/1/error_history_consumer/{module_id}/e2m/error_updated">everest_api/1/error_history_consumer/{module_id}/e2m/error_updated</code></dd>
+</dl><details class="msg">
+<summary><span class="msg-label">Message</span> <span class="msg-name">Receive updated error</span> <code class="ctype">application/json</code></summary>
+<div class="msg-body">
+<p class="msg-ref">Message <a href="#msg-receive_error_updated"><code>receive_error_updated</code></a></p>
+<div class="msg-summary"><p>Notifies when an active error is updated. The error keeps its uuid and timestamp and stays active; its message, description and vendor_id are the updated ones.</p></div><div class="msg-grid">
+<div>
+<p class="msg-section">Payload</p>
+<details class="s-node s-top" data-inline="schema-ErrorObject" open>
+<summary><span class="s-type">object</span> <a class="s-ref" href="#schema-ErrorObject" title="error_history_consumer_API.yaml">ErrorObject</a></summary>
+<div class="s-desc"><p>Represents an error</p></div><p class="s-inline"><a href="#schema-ErrorObject">Definition of ErrorObject</a></p>
+</details>
+
+</div>
+<div>
+<p class="msg-section">Example</p>
+<figure class="example">
+<figcaption>Minimal payload generated from the schema <span class="tag">generated</span></figcaption>
+<pre data-copy-block><code>{
+  &#34;type&#34;: &#34;string&#34;,
+  &#34;description&#34;: &#34;string&#34;,
+  &#34;message&#34;: &#34;string&#34;,
+  &#34;severity&#34;: &#34;High&#34;,
+  &#34;origin&#34;: {
+    &#34;module_id&#34;: &#34;string&#34;,
+    &#34;implementation_id&#34;: &#34;string&#34;
+  },
+  &#34;timestamp&#34;: &#34;2019-08-24T14:15:22Z&#34;,
+  &#34;uuid&#34;: &#34;string&#34;,
+  &#34;state&#34;: &#34;Active&#34;
+}</code></pre>
+</figure>
+</div>
+</div>
+
+</div>
+</details></div>
+</section>
+<section id="receive-reply-get-error-updated">
+<span id="everest-api-error-history-consumer-api-op-receive-reply-get-error-updated"></span><h4>receive_reply_get_error_updated<a class="headerlink" href="#receive-reply-get-error-updated" title="Link to this heading">¶</a></h4>
+<div class="everest-api op receive docutils container">
+<div class="op-head">
+<span class="badge receive" title="Published by EVerest, consumed by the client">receive</span>
+
+<span class="op-title">Reply to get error updated request</span></div>
+<dl class="op-facts">
+<dt>Topic</dt>
+<dd>Dynamic: the <code>replyTo</code> address from the request's headers.
+Answers <a href="#everest-api-error-history-consumer-api-op-send-request-get-error-updated">send_request_get_error_updated</a>.</dd>
+</dl><details class="msg">
+<summary><span class="msg-label">Message</span> <span class="msg-name">Reply to get updated error request</span> <code class="ctype">application/json</code></summary>
+<div class="msg-body">
+<p class="msg-ref">Message <a href="#msg-receive_reply_get_error_updated"><code>receive_reply_get_error_updated</code></a></p>
+<div class="msg-summary"><p>The most recently published updated errors.</p></div><div class="msg-grid">
+<div>
+<p class="msg-section">Payload</p>
+<div class="s-root">
+<div class="s-head"><span class="s-type">oneOf</span></div>
+<p class="s-note">Exactly one of:</p>
+<ul class="s-tree">
+<li>
+<details class="s-node" data-inline="schema-ErrorObject">
+<summary><span class="s-name">#1</span><span class="s-type">object</span>
+<a class="s-ref" href="#schema-ErrorObject" title="error_history_consumer_API.yaml">ErrorObject</a></summary>
+<div class="s-desc"><p>Represents an error</p></div><p class="s-inline"><a href="#schema-ErrorObject">Definition of ErrorObject</a></p>
+</details>
+</li>
+
+<li>
+<div class="s-leaf">
+<div class="s-head"><span class="s-name">#2</span><span class="s-type">null</span>
+</div>
+
+</div>
+</li>
+
+</ul>
+
+</div>
+
+</div>
+<div>
+<p class="msg-section">Example</p>
+<figure class="example">
+<figcaption>Minimal payload generated from the schema <span class="tag">generated</span></figcaption>
+<pre data-copy-block><code>{
+  &#34;type&#34;: &#34;string&#34;,
+  &#34;description&#34;: &#34;string&#34;,
+  &#34;message&#34;: &#34;string&#34;,
+  &#34;severity&#34;: &#34;High&#34;,
+  &#34;origin&#34;: {
+    &#34;module_id&#34;: &#34;string&#34;,
+    &#34;implementation_id&#34;: &#34;string&#34;
+  },
+  &#34;timestamp&#34;: &#34;2019-08-24T14:15:22Z&#34;,
+  &#34;uuid&#34;: &#34;string&#34;,
+  &#34;state&#34;: &#34;Active&#34;
+}</code></pre>
+</figure>
+</div>
+</div>
+
+</div>
+</details></div>
+</section>
 <section id="receive-heartbeat">
 <span id="everest-api-error-history-consumer-api-op-receive-heartbeat"></span><h4>receive_heartbeat<a class="headerlink" href="#receive-heartbeat" title="Link to this heading">¶</a></h4>
 <div class="everest-api op receive docutils container">
@@ -1497,6 +1674,21 @@ Answers <a href="#everest-api-error-history-consumer-api-op-send-request-get-err
 <td><code>receive_reply_get_error_cleared</code><br><span class="muted">Reply to get cleared error request</span></td>
 <td><p>The most recently published cleared errors.</p></td>
 <td><a href="#everest-api-error-history-consumer-api-op-receive-reply-get-error-cleared">receive_reply_get_error_cleared</a></td>
+</tr>
+<tr id="msg-receive_error_updated">
+<td><code>receive_error_updated</code><br><span class="muted">Receive updated error</span></td>
+<td><p>Notifies when an active error is updated. The error keeps its uuid and timestamp and stays active; its message, description and vendor_id are the updated ones.</p></td>
+<td><a href="#everest-api-error-history-consumer-api-op-receive-error-updated">receive_error_updated</a></td>
+</tr>
+<tr id="msg-send_request_get_error_updated">
+<td><code>send_request_get_error_updated</code><br><span class="muted">Request current updated errors</span></td>
+<td><p>Request the most recently published (latched) updated errors.</p></td>
+<td><a href="#everest-api-error-history-consumer-api-op-send-request-get-error-updated">send_request_get_error_updated</a></td>
+</tr>
+<tr id="msg-receive_reply_get_error_updated">
+<td><code>receive_reply_get_error_updated</code><br><span class="muted">Reply to get updated error request</span></td>
+<td><p>The most recently published updated errors.</p></td>
+<td><a href="#everest-api-error-history-consumer-api-op-receive-reply-get-error-updated">receive_reply_get_error_updated</a></td>
 </tr>
 <tr id="msg-receive_heartbeat">
 <td><code>receive_heartbeat</code><br><span class="muted">Receive heartbeat</span></td>
@@ -1923,6 +2115,7 @@ Answers <a href="#everest-api-error-history-consumer-api-op-send-request-get-err
 <li><a class="reference internal" href="#send-request-active-errors">send_request_active_errors</a></li>
 <li><a class="reference internal" href="#send-request-get-error-raised">send_request_get_error_raised</a></li>
 <li><a class="reference internal" href="#send-request-get-error-cleared">send_request_get_error_cleared</a></li>
+<li><a class="reference internal" href="#send-request-get-error-updated">send_request_get_error_updated</a></li>
 <li><a class="reference internal" href="#send-communication-check">send_communication_check</a></li>
 </ul>
 </li>
@@ -1933,6 +2126,8 @@ Answers <a href="#everest-api-error-history-consumer-api-op-send-request-get-err
 <li><a class="reference internal" href="#receive-reply-get-error-raised">receive_reply_get_error_raised</a></li>
 <li><a class="reference internal" href="#receive-error-cleared">receive_error_cleared</a></li>
 <li><a class="reference internal" href="#receive-reply-get-error-cleared">receive_reply_get_error_cleared</a></li>
+<li><a class="reference internal" href="#receive-error-updated">receive_error_updated</a></li>
+<li><a class="reference internal" href="#receive-reply-get-error-updated">receive_reply_get_error_updated</a></li>
 <li><a class="reference internal" href="#receive-heartbeat">receive_heartbeat</a></li>
 </ul>
 </li>
@@ -1951,7 +2146,7 @@ Answers <a href="#everest-api-error-history-consumer-api-op-send-request-get-err
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=c1c87e31"></script>
+</div><script src="../../_static/documentation_options.js?v=7556a3d9"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

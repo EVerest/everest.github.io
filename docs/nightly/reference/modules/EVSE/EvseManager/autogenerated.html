@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../../../../_static/everest_icon-color.png" as="image">
 
     <link rel="shortcut icon" href="../../../../_static/favicon.png"><!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>EvseManager - EVerest Manual main@6d7de6d</title>
+        <title>EvseManager - EVerest Manual main@b593179</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
@@ -164,7 +164,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../../../index.html"><div class="brand">EVerest Manual main@6d7de6d</div></a>
+      <a href="../../../../index.html"><div class="brand">EVerest Manual main@b593179</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -188,7 +188,7 @@
     <img class="sidebar-logo" src="../../../../_static/everest_icon-color.png" alt="Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">EVerest Manual main@6d7de6d</span>
+  <span class="sidebar-brand-text">EVerest Manual main@b593179</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -1369,6 +1369,11 @@ warning at startup and charges normally, but no frames are sent. Grant it in the
 charging stops a running charging session and prevents new sessions from being started. While at least one blocking error is
 active, the EvseManager is Inoperative and raises <code class="docutils literal notranslate"><span class="pre">evse_manager/Inoperative</span></code>. Charging is possible again, and
 <code class="docutils literal notranslate"><span class="pre">evse_manager/Inoperative</span></code> is cleared, when the last blocking error is cleared.</p>
+<p><code class="docutils literal notranslate"><span class="pre">evse_manager/Inoperative</span></code> names the errors that block charging in its <code class="docutils literal notranslate"><span class="pre">caused_by</span></code> attribute, see
+<a class="reference internal" href="../../../../explanation/error-framework.html"><span class="doc">the error framework</span></a>, ordered by the time they were raised. Its message is the
+type of the earliest of them. When the set of blocking errors changes, <code class="docutils literal notranslate"><span class="pre">evse_manager/Inoperative</span></code> stays active and
+is updated: it keeps its uuid and timestamp, and its message, description, vendor id and <code class="docutils literal notranslate"><span class="pre">caused_by</span></code> follow the
+errors that block charging now. It is only cleared when no error blocks charging any more.</p>
 <p>The EvseManager subscribes to all errors of the following requirements and re-evaluates the Inoperative state on every raise
 and clear. It does the same whenever it raises or clears one of its own <code class="docutils literal notranslate"><span class="pre">evse_manager/*</span></code> errors.</p>
 <ul class="simple">
@@ -2543,7 +2548,7 @@ error influences the type of the shutdown. Emergency shutdowns are caused by err
       
     </aside>
   </div>
-</div><script src="../../../../_static/documentation_options.js?v=c1c87e31"></script>
+</div><script src="../../../../_static/documentation_options.js?v=7556a3d9"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>

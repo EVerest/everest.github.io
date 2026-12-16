@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../../../../_static/everest_icon-color.png" as="image">
 
     <link rel="shortcut icon" href="../../../../_static/favicon.png"><!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>Auth - EVerest Manual main@4c285bb</title>
+        <title>Auth - EVerest Manual main@30e6364</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
@@ -164,7 +164,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../../../index.html"><div class="brand">EVerest Manual main@4c285bb</div></a>
+      <a href="../../../../index.html"><div class="brand">EVerest Manual main@30e6364</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -188,7 +188,7 @@
     <img class="sidebar-logo" src="../../../../_static/everest_icon-color.png" alt="Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">EVerest Manual main@4c285bb</span>
+  <span class="sidebar-brand-text">EVerest Manual main@30e6364</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -785,6 +785,14 @@ the transaction manually.</p>
 <p class="admonition-title">Note</p>
 <p>The processing of each authorization request and the respective validation runs in an individual thread. This
 allows the parallel processing of authorization requests.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">reject_tokens_while_waiting_for_plug_in</span></code> is true, at most one accepted token waits for a plug in per EVSE.
+While an accepted token waits for a plug in, a further valid token that could be assigned to one of the same EVSEs
+is rejected. Tokens are still validated in parallel: of two tokens presented shortly after each other, the one
+that is accepted first waits for the plug in.
+Tokens that reference only other EVSEs, stop a transaction or withdraw an authorization are not affected. This is
+useful for charging stations with multiple EVSEs and a shared authorization interface, to make sure that a token
+is assigned to an EVSE before the next token is accepted. The option only applies to the selection algorithms
+<code class="docutils literal notranslate"><span class="pre">PlugEvents</span></code> and <code class="docutils literal notranslate"><span class="pre">PlugEventsLIFO</span></code>.</p>
 </div>
 <section id="integration-in-everest">
 <h3>Integration in EVerest<a class="headerlink" href="#integration-in-everest" title="Link to this heading">¶</a></h3>
@@ -937,6 +945,13 @@ for further information about the Plug&amp;Charge integration in EVerest.</p>
 <div class="line">Presenting the token again while its transaction is active is controlled by stop_transaction_on_reswipe.</div>
 <div class="line">A master pass token always withdraws pending authorizations, independent of this option.</div>
 </div>
+<div class="line"><strong>reject_tokens_while_waiting_for_plug_in</strong>: <em>boolean</em> &lt;optional&gt;</div>
+<div class="line"><em>default: False</em></div>
+<div class="line-block">
+<div class="line">Boolean value describing the handling of a valid token while another token has been accepted and waits for a plug in to be assigned to an EVSE.</div>
+<div class="line">If true, the token is rejected if it could be assigned to one of the EVSEs the other token waits at. This keeps the assignment of tokens to plug ins unambiguous, e.g. on a charging station with several EVSEs and a shared RFID reader. Tokens that reference only other EVSEs are not affected, neither are tokens that stop a transaction or withdraw an authorization. The EVSEs stay blocked for other tokens until the plug in or for at most connection_timeout seconds. If false, several tokens can wait for a plug in at the same EVSEs.</div>
+<div class="line">Only applies to the selection algorithms PlugEvents and PlugEventsLIFO, since no token waits for a plug in with FindFirst.</div>
+</div>
 </div>
 </section>
 <section id="provides">
@@ -1070,7 +1085,7 @@ for further information about the Plug&amp;Charge integration in EVerest.</p>
       
     </aside>
   </div>
-</div><script src="../../../../_static/documentation_options.js?v=9e3b86f9"></script>
+</div><script src="../../../../_static/documentation_options.js?v=a1370015"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>

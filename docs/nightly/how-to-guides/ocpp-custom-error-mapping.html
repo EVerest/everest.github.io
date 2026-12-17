@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../_static/everest_icon-color.png" as="image">
 
     <link rel="shortcut icon" href="../_static/favicon.png"><!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>Customize How Errors Reach the CSMS - EVerest Manual main@2bc703c</title>
+        <title>Customize How Errors Reach the CSMS - EVerest Manual main@ccbc3cd</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -164,7 +164,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">EVerest Manual main@2bc703c</div></a>
+      <a href="../index.html"><div class="brand">EVerest Manual main@ccbc3cd</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -188,7 +188,7 @@
     <img class="sidebar-logo" src="../_static/everest_icon-color.png" alt="Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">EVerest Manual main@2bc703c</span>
+  <span class="sidebar-brand-text">EVerest Manual main@ccbc3cd</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -787,7 +787,9 @@ without an entry keeps its built-in value.</p>
 <a class="reference internal" href="../explanation/tier-module-mappings.html#tier-module-mapping"><span class="std std-ref">3-tier module mapping</span></a> of the module that raised the error, see
 <a class="reference internal" href="#choose-where-the-error-is-reported">Choose where the error is reported</a>.</p></li>
 <li><p><strong>The Faulted status.</strong> An entry never makes a connector Faulted, see <a class="reference internal" href="#make-a-connector-faulted">Make a connector Faulted</a>.</p></li>
-<li><p><strong>evse_manager/Inoperative.</strong> This error drives the Faulted status and cannot be mapped.</p></li>
+<li><p><strong>evse_manager/Inoperative.</strong> This error drives the Faulted status and cannot be mapped. Over OCPP 1.6 the errors
+that caused it can be reported with status <strong>Faulted</strong> and the fields of their own entries instead, see
+<a class="reference internal" href="#make-a-connector-faulted">Make a connector Faulted</a>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">actualValue</span></code> and <code class="docutils literal notranslate"><span class="pre">cleared</span></code> of the OCPP 2.x event. <code class="docutils literal notranslate"><span class="pre">actualValue</span></code> is <code class="docutils literal notranslate"><span class="pre">&quot;true&quot;</span></code> while the error is active
 and <code class="docutils literal notranslate"><span class="pre">&quot;false&quot;</span></code> once it is cleared.</p></li>
 </ul>
@@ -888,6 +890,13 @@ requires, such as the board support, the connector lock or the RCD, raises an er
 connector for a condition of your own, raise an error EvseManager treats as fatal from such a module, for example a
 <code class="docutils literal notranslate"><span class="pre">VendorError</span></code>; a <code class="docutils literal notranslate"><span class="pre">VendorWarning</span></code> is reported but leaves the connector available. The custom file then only
 controls how the causing error is described to the CSMS.</p>
+<p>Over OCPP 1.6 the <strong>StatusNotification.req</strong> that reports the <strong>Faulted</strong> status describes
+<strong>evse_manager/Inoperative</strong> by default, so the entry of the causing error only applies to the separate message that
+reports that error. To have the <strong>Faulted</strong> message carry the fields of the entry, set
+<code class="docutils literal notranslate"><span class="pre">ReportInoperativeError</span></code> to <code class="docutils literal notranslate"><span class="pre">false</span></code> in the OCPPmulti configuration. The causing error is then reported
+once, with status <strong>Faulted</strong> and the <code class="docutils literal notranslate"><span class="pre">errorCode</span></code>, <code class="docutils literal notranslate"><span class="pre">vendorId</span></code>, <code class="docutils literal notranslate"><span class="pre">vendorErrorCode</span></code> and <code class="docutils literal notranslate"><span class="pre">info</span></code> of its entry.
+Without an <code class="docutils literal notranslate"><span class="pre">info</span></code> in the entry, <code class="docutils literal notranslate"><span class="pre">info</span></code> is <code class="docutils literal notranslate"><span class="pre">caused_by:</span></code> followed by the type of the error. See
+<a class="reference internal" href="../reference/modules/EVSE/OCPPmulti/autogenerated.html#handwritten-ocppmulti-error-reporting"><span class="std std-ref">the error reporting section</span></a> for what this involves, including the hold time <code class="docutils literal notranslate"><span class="pre">ErrorReportHoldTimeMs</span></code>.</p>
 </section>
 <section id="configure-the-module">
 <h2>Configure the module<a class="headerlink" href="#configure-the-module" title="Link to this heading">¶</a></h2>
@@ -1000,7 +1009,7 @@ the OCPP message log, written to <code class="docutils literal notranslate"><spa
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=41cb6daa"></script>
+</div><script src="../_static/documentation_options.js?v=0c294325"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

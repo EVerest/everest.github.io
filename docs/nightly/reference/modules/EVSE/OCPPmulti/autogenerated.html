@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../../../../_static/everest_icon-color.png" as="image">
 
     <link rel="shortcut icon" href="../../../../_static/favicon.png"><!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>OCPPmulti - EVerest Manual main@2bc703c</title>
+        <title>OCPPmulti - EVerest Manual main@ccbc3cd</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
@@ -164,7 +164,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../../../index.html"><div class="brand">EVerest Manual main@2bc703c</div></a>
+      <a href="../../../../index.html"><div class="brand">EVerest Manual main@ccbc3cd</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -188,7 +188,7 @@
     <img class="sidebar-logo" src="../../../../_static/everest_icon-color.png" alt="Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">EVerest Manual main@2bc703c</span>
+  <span class="sidebar-brand-text">EVerest Manual main@ccbc3cd</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -1281,18 +1281,19 @@ optionally refined by a sub type as <code class="docutils literal notranslate"><
 error is first converted as described below, then the fields its entry sets replace the converted ones. The <code class="docutils literal notranslate"><span class="pre">v16</span></code>
 section overrides OCPP 1.6 fields and the <code class="docutils literal notranslate"><span class="pre">v2</span></code> section OCPP 2.x fields; every field an entry leaves out keeps its
 built-in value, so without a file errors are reported exactly as described below. <strong>evse_manager/Inoperative</strong>
-cannot be mapped. How to write, configure and check such a file is described in
+cannot be mapped; over OCPP 1.6 the errors that caused it can be reported as faults with their own mapping, see below.
+How to write, configure and check such a file is described in
 <a class="reference internal" href="../../../../how-to-guides/ocpp-custom-error-mapping.html#howto-ocpp-custom-error-mapping"><span class="std std-ref">Customize How Errors Reach the CSMS</span></a>.</p>
 <p>A misconfigured file never stops the module. An entry that breaks the schema or uses an undeclared error type is
 logged as a warning and ignored, so the built-in mapping applies to its errors. Unknown placeholders, text longer than
 the OCPP field and, for OCPP 2.x, components or variables the device model does not contain are only warned about. A
 missing or malformed file is ignored as a whole.</p>
-<p>For both protocol generations, only errors of the special type <strong>evse_manager/Inoperative</strong> are reported as faults
-(i.e. lead to a <strong>StatusNotification.req</strong> with status <strong>Faulted</strong>); this type indicates that the EVSE is not
-available for energy transfer. The EVSE/connector an error is reported for is derived from the EVerest mapping of the
-error’s origin; without a mapping, or with EVSE 0, it is reported for the whole charging station (connector 0). The
-custom error mapping file cannot change this. All other errors are reported without changing the connector status, in
-a version-specific way.</p>
+<p>For both protocol generations, an EVSE is reported as <strong>Faulted</strong> while an error of the special type
+<strong>evse_manager/Inoperative</strong> is active for it; this type indicates that the EVSE is not available for energy transfer.
+The EVSE/connector an error is reported for is derived from the EVerest mapping of the error’s origin; without a
+mapping, or with EVSE 0, it is reported for the whole charging station (connector 0). The custom error mapping file
+cannot change this. Errors that do not make the EVSE inoperative are reported without changing the connector status.
+How errors are reported is version-specific.</p>
 <section id="ocpp-1-6">
 <h4>OCPP 1.6<a class="headerlink" href="#ocpp-1-6" title="Link to this heading">¶</a></h4>
 <p>Errors are reported via the error fields of additional <strong>StatusNotification.req</strong> messages. Each error is converted
@@ -1310,6 +1311,156 @@ the error message (up to 255 characters).</p></li>
 </ul>
 <p>The <code class="docutils literal notranslate"><span class="pre">v16</span></code> section of the error’s custom error mapping entry then replaces each of <code class="docutils literal notranslate"><span class="pre">errorCode</span></code>, <code class="docutils literal notranslate"><span class="pre">vendorId</span></code>,
 <code class="docutils literal notranslate"><span class="pre">vendorErrorCode</span></code> and <code class="docutils literal notranslate"><span class="pre">info</span></code> that it sets.</p>
+<p>A connector is reported as <strong>Faulted</strong> exactly while <strong>evse_manager/Inoperative</strong> is active for its EVSE. An error
+that makes the EVSE inoperative is called a blocking error below. The module config <code class="docutils literal notranslate"><span class="pre">ReportInoperativeError</span></code>
+selects how a blocking error and the <strong>Faulted</strong> status reach the CSMS:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">true</span></code> (default): in two <strong>StatusNotification.req</strong>. One reports the blocking error with the status the connector
+had, the other reports <strong>Faulted</strong> with the fields of <strong>evse_manager/Inoperative</strong>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">false</span></code>: in a single <strong>StatusNotification.req</strong>, which reports <strong>Faulted</strong> with the fields of the blocking error,
+including those of its custom error mapping entry. <strong>evse_manager/Inoperative</strong> is not reported. Errors are then
+held back for up to <code class="docutils literal notranslate"><span class="pre">ErrorReportHoldTimeMs</span></code> (default <code class="docutils literal notranslate"><span class="pre">500</span></code>), see below.</p></li>
+</ul>
+<p>In both cases every other error is reported in a <strong>StatusNotification.req</strong> of its own, with the status the connector
+has at that moment.</p>
+<p>The examples show the <strong>StatusNotification.req</strong> of a connector that is <strong>Available</strong> when its board support module
+raises a ground fault and then an over-current, which are cleared in the same order. Both are blocking errors.</p>
+<p><strong>ReportInoperativeError: true (default)</strong></p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 12.0%" />
+<col style="width: 20.0%" />
+<col style="width: 24.0%" />
+<col style="width: 22.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Event</p></th>
+<th class="head"><p>status</p></th>
+<th class="head"><p>errorCode</p></th>
+<th class="head"><p>vendorErrorCode</p></th>
+<th class="head"><p>info</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Ground fault raised</p></td>
+<td><p>Available</p></td>
+<td><p>GroundFailure</p></td>
+<td><p>CX002</p></td>
+<td><p>message of the error</p></td>
+</tr>
+<tr class="row-odd"><td></td>
+<td><p>Faulted</p></td>
+<td><p>OtherError</p></td>
+<td><p>MREC2GroundFailure</p></td>
+<td><p>caused_by:evse_board_support/MREC2GroundFailure</p></td>
+</tr>
+<tr class="row-even"><td><p>Over-current raised</p></td>
+<td><p>Faulted</p></td>
+<td><p>OverCurrentFailure</p></td>
+<td><p>CX004</p></td>
+<td><p>message of the error</p></td>
+</tr>
+<tr class="row-odd"><td></td>
+<td><p>Faulted</p></td>
+<td><p>OtherError</p></td>
+<td><p>MREC2GroundFailure, MREC4OverCurrentFailure</p></td>
+<td><p>caused_by:evse_board_support/MREC2GroundFailure</p></td>
+</tr>
+<tr class="row-even"><td><p>Ground fault cleared</p></td>
+<td><p>Faulted</p></td>
+<td><p>OtherError</p></td>
+<td><p>MREC4OverCurrentFailure</p></td>
+<td><p>caused_by:evse_board_support/MREC4OverCurrentFailu</p></td>
+</tr>
+<tr class="row-odd"><td><p>Over-current cleared</p></td>
+<td><p>Available</p></td>
+<td><p>NoError</p></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>evse_manager/Inoperative</strong> is reported like any other error: <code class="docutils literal notranslate"><span class="pre">errorCode</span></code> is <code class="docutils literal notranslate"><span class="pre">OtherError</span></code>, <code class="docutils literal notranslate"><span class="pre">vendorId</span></code> its
+vendor id, <code class="docutils literal notranslate"><span class="pre">vendorErrorCode</span></code> its description, which lists the blocking errors, and <code class="docutils literal notranslate"><span class="pre">info</span></code> is <code class="docutils literal notranslate"><span class="pre">caused_by:</span></code>
+followed by the type of the earliest blocking error. When the blocking errors change, it is reported again with
+status <strong>Faulted</strong> if that changes these fields. The two messages of one event can arrive in either order.</p>
+<p><strong>ReportInoperativeError: false</strong></p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 12.0%" />
+<col style="width: 20.0%" />
+<col style="width: 24.0%" />
+<col style="width: 22.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Event</p></th>
+<th class="head"><p>status</p></th>
+<th class="head"><p>errorCode</p></th>
+<th class="head"><p>vendorErrorCode</p></th>
+<th class="head"><p>info</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Ground fault raised</p></td>
+<td><p>Faulted</p></td>
+<td><p>GroundFailure</p></td>
+<td><p>CX002</p></td>
+<td><p>caused_by:evse_board_support/MREC2GroundFailure</p></td>
+</tr>
+<tr class="row-odd"><td><p>Over-current raised</p></td>
+<td><p>Faulted</p></td>
+<td><p>OverCurrentFailure</p></td>
+<td><p>CX004</p></td>
+<td><p>caused_by:evse_board_support/MREC4OverCurrentFailu</p></td>
+</tr>
+<tr class="row-even"><td><p>Ground fault cleared</p></td>
+<td><p>no message</p></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>Over-current cleared</p></td>
+<td><p>Available</p></td>
+<td><p>NoError</p></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Each blocking error is reported once, with status <strong>Faulted</strong>. <code class="docutils literal notranslate"><span class="pre">errorCode</span></code>, <code class="docutils literal notranslate"><span class="pre">vendorId</span></code> and <code class="docutils literal notranslate"><span class="pre">vendorErrorCode</span></code>
+are converted as described above, including the custom error mapping entry of the error. <code class="docutils literal notranslate"><span class="pre">info</span></code> is the <code class="docutils literal notranslate"><span class="pre">info</span></code> of
+that entry if it sets one, and otherwise <code class="docutils literal notranslate"><span class="pre">caused_by:</span></code> followed by the type of the error, cut to the 50 characters of
+the field. <strong>evse_manager/Inoperative</strong> is not reported.</p>
+<p>What to know about the hold time <code class="docutils literal notranslate"><span class="pre">ErrorReportHoldTimeMs</span></code>, which only applies while <code class="docutils literal notranslate"><span class="pre">ReportInoperativeError</span></code> is
+<code class="docutils literal notranslate"><span class="pre">false</span></code>:</p>
+<ul class="simple">
+<li><p>The module learns which errors are blocking from the <code class="docutils literal notranslate"><span class="pre">caused_by</span></code> attribute of <strong>evse_manager/Inoperative</strong>, see
+<a class="reference internal" href="../EvseManager/autogenerated.html#everest-modules-handwritten-evsemanager"><span class="std std-ref">the EvseManager error handling</span></a>, which arrives after the error.
+Every error is therefore held back until <strong>evse_manager/Inoperative</strong> names it, and for the hold time at most.
+A blocking error is reported without waiting for the rest of the hold time; every other error reaches the CSMS
+later by the hold time.</p></li>
+<li><p>The hold time has to cover the delay between an error and the <strong>evse_manager/Inoperative</strong> it causes, which is one
+pass through the EvseManager. That takes a few milliseconds on a desktop and more on a loaded embedded target, so
+the default of <code class="docutils literal notranslate"><span class="pre">500</span></code> leaves a wide margin; the value can be set from <code class="docutils literal notranslate"><span class="pre">1</span></code> to <code class="docutils literal notranslate"><span class="pre">5000</span></code>. A larger value only
+delays the errors that are not blocking. A blocking error that is named only after its hold time has passed is
+reported twice: first like any other error, then with status <strong>Faulted</strong>.</p></li>
+<li><p>An error that is raised and cleared within the hold time is still reported: with status <strong>Faulted</strong> if
+<strong>evse_manager/Inoperative</strong> names it, otherwise it is reported and cleared when the hold time has passed.</p></li>
+<li><p><strong>evse_manager/Inoperative</strong> itself is only reported, as it is by default, if the module knows none of the errors
+it names when the hold time has passed, for example because they were raised before the module started. An error it
+names that becomes known later takes its place.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MinimumStatusDuration</span></code> delays every <strong>StatusNotification.req</strong> further and replaces a pending one by the next,
+so with several blocking errors only the last of them is reported while it is set.</p></li>
+</ul>
+<p>When the OCPP service is started again after it was stopped, it takes over the errors that are active at that
+moment, and the <strong>StatusNotification.req</strong> each connector sends after the <strong>BootNotification.req</strong> describes its
+fault. An error that was raised and cleared in between is not reported.</p>
 <p>OCPP 1.6 limitations: individual errors cannot be cleared selectively via <strong>StatusNotification.req</strong>, and, deviating
 from MREC, simultaneous errors are reported in one message per error instead of a single semicolon-separated
 message, because of the field length limits.</p>
@@ -1341,6 +1492,66 @@ without a message, the description of the error type is sent instead.</p></li>
 over OCPP 2.1. It is a static value per entry, unrelated to the severity the EVerest error is raised with.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">actualValue</span></code> is <code class="docutils literal notranslate"><span class="pre">&quot;true&quot;</span></code> when the error is raised and <code class="docutils literal notranslate"><span class="pre">&quot;false&quot;</span></code> when it is cleared. The <code class="docutils literal notranslate"><span class="pre">cleared</span></code>
 property is set accordingly.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cause</span></code> is only set for <strong>evse_manager/Inoperative</strong>. It is the <code class="docutils literal notranslate"><span class="pre">eventId</span></code> of the event that reported the first
+error named in its <code class="docutils literal notranslate"><span class="pre">caused_by</span></code> attribute, that is the earliest error that blocks charging, see
+<a class="reference internal" href="../EvseManager/autogenerated.html#everest-modules-handwritten-evsemanager"><span class="std std-ref">the EvseManager error handling</span></a>. The event that clears
+<strong>evse_manager/Inoperative</strong> carries the same <code class="docutils literal notranslate"><span class="pre">cause</span></code>. <code class="docutils literal notranslate"><span class="pre">cause</span></code> only ever names an event the module reported: an
+error that is already cleared is named by the event it was raised with, and an error the module has not reported
+when <strong>evse_manager/Inoperative</strong> is raised is skipped in favour of the next one named. <code class="docutils literal notranslate"><span class="pre">cause</span></code> is left out if
+none of the named errors was reported, for example because <strong>evse_manager/Inoperative</strong> reaches the module before
+its cause, or because it names no cause.</p></li>
+<li><p>An update of <strong>evse_manager/Inoperative</strong>, which the EvseManager makes when the set of errors that block charging
+changes, is not reported: OCPP 2.x has no message for an event that changed. <code class="docutils literal notranslate"><span class="pre">cause</span></code> therefore names the earliest
+error that blocked charging when <strong>evse_manager/Inoperative</strong> was raised. The errors that block charging are
+reported as events of their own.</p></li>
+</ul>
+<p>With the module config <code class="docutils literal notranslate"><span class="pre">ReportInoperativeError</span></code> set to <code class="docutils literal notranslate"><span class="pre">false</span></code>, no <strong>NotifyEvent.req</strong> is sent for
+<strong>evse_manager/Inoperative</strong>, neither when it is raised nor when it is cleared, because the errors that block charging
+are reported as events of their own. <strong>StatusNotification.req</strong> still reports <strong>Faulted</strong> and the status that
+follows it. <code class="docutils literal notranslate"><span class="pre">ErrorReportHoldTimeMs</span></code> is not used over OCPP 2.x. For a ground fault and an over-current, both blocking
+charging:</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 35.0%" />
+<col style="width: 35.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Event</p></th>
+<th class="head"><p>ReportInoperativeError: true (default)</p></th>
+<th class="head"><p>ReportInoperativeError: false</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Ground fault raised</p></td>
+<td><p>NotifyEvent (ground fault), NotifyEvent (Inoperative, <code class="docutils literal notranslate"><span class="pre">cause</span></code>), StatusNotification Faulted</p></td>
+<td><p>NotifyEvent (ground fault), StatusNotification Faulted</p></td>
+</tr>
+<tr class="row-odd"><td><p>Over-current raised</p></td>
+<td><p>NotifyEvent (over-current)</p></td>
+<td><p>NotifyEvent (over-current)</p></td>
+</tr>
+<tr class="row-even"><td><p>Over-current cleared</p></td>
+<td><p>NotifyEvent (over-current, cleared)</p></td>
+<td><p>NotifyEvent (over-current, cleared)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Ground fault cleared</p></td>
+<td><p>NotifyEvent (ground fault, cleared), NotifyEvent (Inoperative, cleared, <code class="docutils literal notranslate"><span class="pre">cause</span></code>), StatusNotification
+Available</p></td>
+<td><p>NotifyEvent (ground fault, cleared), StatusNotification Available</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>What to know when setting <code class="docutils literal notranslate"><span class="pre">ReportInoperativeError</span></code> to <code class="docutils literal notranslate"><span class="pre">false</span></code> over OCPP 2.x:</p>
+<ul class="simple">
+<li><p>No event carries <code class="docutils literal notranslate"><span class="pre">cause</span></code> then, so the CSMS cannot tell from the messages which of several active errors blocks
+charging.</p></li>
+<li><p><strong>evse_manager/Inoperative</strong> is still reported if it names no cause, so that the <strong>Faulted</strong> status always has an
+event that explains it.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">eventId</span></code> of an <strong>evse_manager/Inoperative</strong> that is not reported is not used by another event, which leaves
+gaps in the <code class="docutils literal notranslate"><span class="pre">eventId</span></code> sequence.</p></li>
 </ul>
 <p>The <code class="docutils literal notranslate"><span class="pre">v2</span></code> section of the error’s custom error mapping entry then replaces each of <code class="docutils literal notranslate"><span class="pre">techCode</span></code>, <code class="docutils literal notranslate"><span class="pre">techInfo</span></code>,
 <code class="docutils literal notranslate"><span class="pre">severity</span></code> and the component and variable names and instances that it sets. Since <code class="docutils literal notranslate"><span class="pre">actualValue</span></code> is always <code class="docutils literal notranslate"><span class="pre">&quot;true&quot;</span></code> or
@@ -1963,6 +2174,16 @@ when switching to this module.</p>
 <div class="line-block">
 <div class="line">If true websocket can be disconnected and connected externally. This parameter is for debug and testing purposes.</div>
 </div>
+<div class="line"><strong>ReportInoperativeError</strong>: <em>boolean</em> &lt;optional&gt;</div>
+<div class="line"><em>default: True</em></div>
+<div class="line-block">
+<div class="line">Selects whether evse_manager/Inoperative is reported to the CSMS, or the errors that cause it in its place. OCPP 1.6: With true, an error that makes the EVSE inoperative reaches the CSMS in two StatusNotification.req: one reports the error, the other the status Faulted with the fields of evse_manager/Inoperative. With false, evse_manager/Inoperative is not reported and the error that causes it is reported in its place: in a single StatusNotification.req with status Faulted and its own fields, including those of its custom error mapping entry. Every error is then held back for at most ErrorReportHoldTimeMs before it is reported. evse_manager/Inoperative is still reported if the module knows none of the errors that cause it. OCPP 2.x: With true, evse_manager/Inoperative is reported in a NotifyEvent.req of its own, whose cause names the event of the error behind it. With false, that NotifyEvent.req is not sent, as the errors that cause evse_manager/Inoperative are reported in events of their own; it is still sent if evse_manager/Inoperative names no cause. StatusNotification.req is not affected.</div>
+</div>
+<div class="line"><strong>ErrorReportHoldTimeMs</strong>: <em>integer</em> &lt;optional&gt;</div>
+<div class="line"><em>default: 500</em></div>
+<div class="line-block">
+<div class="line">OCPP 1.6 Only used if ReportInoperativeError is false. Time in milliseconds for which every error is held back at most before it is reported, because only evse_manager/Inoperative tells whether an error makes its EVSE inoperative. The time has to cover the delay between an error and the evse_manager/Inoperative it causes; an error that makes its EVSE inoperative later is reported twice, first with the status the connector had before.</div>
+</div>
 <div class="line"><strong>EverestDeviceModelDatabasePath</strong>: <em>string</em> &lt;optional&gt;</div>
 <div class="line"><em>default: “everest_device_model_storage.db”</em></div>
 <div class="line-block">
@@ -2246,7 +2467,7 @@ when switching to this module.</p>
       
     </aside>
   </div>
-</div><script src="../../../../_static/documentation_options.js?v=41cb6daa"></script>
+</div><script src="../../../../_static/documentation_options.js?v=0c294325"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>

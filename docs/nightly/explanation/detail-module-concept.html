@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../_static/everest_icon-color.png" as="image">
 
     <link rel="shortcut icon" href="../_static/favicon.png"><!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>EVerest Modules in Detail - EVerest Manual main@ccbc3cd</title>
+        <title>EVerest Modules in Detail - EVerest Manual main@54df648</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -164,7 +164,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">EVerest Manual main@ccbc3cd</div></a>
+      <a href="../index.html"><div class="brand">EVerest Manual main@54df648</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -188,7 +188,7 @@
     <img class="sidebar-logo" src="../_static/everest_icon-color.png" alt="Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">EVerest Manual main@ccbc3cd</span>
+  <span class="sidebar-brand-text">EVerest Manual main@54df648</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -965,6 +965,20 @@ connect to each other:</p>
 </a>
 <p>For a tutorial where you implement and experiment a similar example,
 refer to <a class="reference internal" href="../tutorials/develop-new-module.html"><span class="doc">Develop New EVerest Modules</span></a></p>
+<p>String-valued module and implementation configuration parameters can refer to
+their owning module instance with the <code class="docutils literal notranslate"><span class="pre">${module_id}</span></code> placeholder. EVerest
+expands every occurrence before validating and passing the effective
+configuration to the module.</p>
+<p>For example, this gives each instance a separate logging directory:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>active_modules:
+  connector_1:
+    module: SomeLoggingModule
+    config_module:
+      logging_path: /var/log/everest/${module_id}
+</pre></div>
+</div>
+<p>Only <code class="docutils literal notranslate"><span class="pre">${module_id}</span></code> has special meaning. Other expressions using the
+<code class="docutils literal notranslate"><span class="pre">${...}</span></code> syntax remain unchanged.</p>
 </section>
 <section id="explaining-the-generated-sources">
 <h2>Explaining the generated sources<a class="headerlink" href="#explaining-the-generated-sources" title="Link to this heading">¶</a></h2>
@@ -1243,7 +1257,7 @@ parallel. If data structures need to be shared between such functions
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=0c294325"></script>
+</div><script src="../_static/documentation_options.js?v=cb77cde7"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

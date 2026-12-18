@@ -470,7 +470,7 @@ Grid support / DER control types
 .. _grid_support-GridAlarm:
 
 | **GridAlarm**: *object* 
-|  A grid event alarm. directive_type is effectively required when the alarm is forwarded to a protocol backend. Alarms carry no correlation id: an alarm_ended=true event clears the alarm previously raised with the same (directive_type, fault) pair.
+|  A grid event alarm. directive_type is effectively required when the alarm is forwarded to a protocol backend. Alarms carry no correlation id and there is one active alarm: an alarm_ended=false event takes over from the active alarm without ending it, and an alarm_ended=true event ends the active alarm, carrying its directive_type and fault. A protocol backend forwards each event as is, so a provider that ends an alarm before raising the next one reports that end upstream.
 |  properties:
 |   **directive_type**: *string* <optional> (:ref:`grid_support-DirectiveType <grid_support-DirectiveType>`)
 |    DER control directive associated with the fault, if any.

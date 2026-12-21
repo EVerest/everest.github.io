@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../../../../_static/everest_icon-color.png" as="image">
 
     <link rel="shortcut icon" href="../../../../_static/favicon.png"><!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>EvseManager - EVerest Manual main@15d799e</title>
+        <title>EvseManager - EVerest Manual main@0f8427f</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
@@ -164,7 +164,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../../../index.html"><div class="brand">EVerest Manual main@15d799e</div></a>
+      <a href="../../../../index.html"><div class="brand">EVerest Manual main@0f8427f</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -188,7 +188,7 @@
     <img class="sidebar-logo" src="../../../../_static/everest_icon-color.png" alt="Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">EVerest Manual main@15d799e</span>
+  <span class="sidebar-brand-text">EVerest Manual main@0f8427f</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -1438,6 +1438,49 @@ EvseManager, and errors of requirements not listed above, never make the EvseMan
 </table>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">evse_manager/Inoperative</span></code> is the result of the evaluation, not a cause.</p>
+<p>During AC charging the EvseManager compares the currents reported by the billing powermeter with the current it signals
+to the EV (config options <code class="docutils literal notranslate"><span class="pre">soft_over_current_tolerance_percent</span></code>, <code class="docutils literal notranslate"><span class="pre">soft_over_current_measurement_noise_A</span></code> and
+<code class="docutils literal notranslate"><span class="pre">soft_over_current_timeout_ms</span></code>). If the EV draws too much, it raises <code class="docutils literal notranslate"><span class="pre">evse_manager/MREC4OverCurrentFailure</span></code>, which
+causes an emergency shutdown: PWM is switched off (state X1) and the relays are opened. The session stays in
+<code class="docutils literal notranslate"><span class="pre">ChargingPausedEVSE</span></code> with the transaction open.</p>
+<p>By default the error is cleared only when the EV is unplugged. With <code class="docutils literal notranslate"><span class="pre">soft_over_current_max_retries</span></code> greater than 0 the
+EvseManager clears the error itself <code class="docutils literal notranslate"><span class="pre">soft_over_current_retry_timeout_s</span></code> after charging was suspended. If no other
+blocking error is active, charging resumes as after any other cleared error: PWM is enabled again and the relays close
+once the EV requests power. A new over current starts the same sequence again. A retry counts once charging resumes, so
+a retry held back by another blocking error is not used up. After <code class="docutils literal notranslate"><span class="pre">soft_over_current_max_retries</span></code> retries per plug-in
+the error stays active until the EV is unplugged. The retry counter is reset on unplug and when the EVSE is disabled and
+enabled again.</p>
+<p>State F is not signalled in this sequence, whatever <code class="docutils literal notranslate"><span class="pre">state_F_after_fault_ms</span></code> is set to. The EV caused the over
+current and the EVSE intends to deliver energy again, so PWM is only switched off (IEC 61851-1:2017, text after Table A.5:
+without a fault condition in the EV supply equipment, state X1 and not state F signals that no energy is delivered).</p>
+<pre  class="mermaid">
+        sequenceDiagram
+    participant EV
+    participant EVSE as EvseManager
+    participant BSP
+
+    Note over EV,BSP: Charging, state C2
+    EV-&gt;&gt;EVSE: draws more than signalled for soft_over_current_timeout_ms
+    EVSE-&gt;&gt;EVSE: raise evse_manager/MREC4OverCurrentFailure
+    EVSE-&gt;&gt;BSP: PWM off (X1), open relays
+    Note over EV,BSP: ChargingPausedEVSE, state C1 or B1, transaction stays open
+    EVSE-&gt;&gt;EVSE: wait soft_over_current_retry_timeout_s
+    alt retries left
+        EVSE-&gt;&gt;EVSE: clear evse_manager/MREC4OverCurrentFailure
+        EVSE-&gt;&gt;BSP: PWM on (state B2 or C2)
+        EV-&gt;&gt;EVSE: requests power (state C2)
+        EVSE-&gt;&gt;BSP: close relays
+        Note over EV,BSP: Charging, the retry is counted
+    else retries used up
+        Note over EV,BSP: error stays active until unplug
+    end
+    </pre><p>Limitations:</p>
+<ul class="simple">
+<li><p>Only basic charging sessions are retried. In an ISO 15118 session the emergency shutdown ends the V2G session, and the
+error stays active until the EV is unplugged.</p></li>
+<li><p>Only the error raised by the EvseManager itself is cleared. <code class="docutils literal notranslate"><span class="pre">evse_board_support/MREC4OverCurrentFailure</span></code> is owned by
+the BSP driver, which decides when to clear it.</p></li>
+</ul>
 </section>
 <section id="evse-board-support">
 <h4>evse_board_support<a class="headerlink" href="#evse-board-support" title="Link to this heading">¶</a></h4>
@@ -2197,6 +2240,16 @@ error influences the type of the shutdown. Emergency shutdowns are caused by err
 <div class="line-block">
 <div class="line">Diagnostics only: warn if the current measurements used for soft over current checking during AC charging have not been updated for more than N ms, which may indicate a frozen power meter or a broken communication link. The measurements are still used as-is. Increase this value for power meters with slow update intervals. Set to 0 to disable the warning.</div>
 </div>
+<div class="line"><strong>soft_over_current_max_retries</strong>: <em>integer</em> &lt;optional&gt;</div>
+<div class="line"><em>default: 0</em></div>
+<div class="line-block">
+<div class="line">Number of times per plug-in a soft over current error during AC charging is cleared automatically to retry charging. Once the retries are used up, the error stays active until the EV is unplugged. The counter is reset on unplug and when the EVSE is disabled and enabled again. Set to 0 to disable the retry, the error then always requires a replug. Only basic charging sessions are retried. In an ISO 15118 session the error always stays active until unplug.</div>
+</div>
+<div class="line"><strong>soft_over_current_retry_timeout_s</strong>: <em>integer</em> &lt;optional&gt;</div>
+<div class="line"><em>default: 30</em></div>
+<div class="line-block">
+<div class="line">Time in seconds charging stays suspended after a soft over current error before the EVSE clears the error and enables PWM again for a retry. It starts when charging is suspended. Only used if soft_over_current_max_retries is greater than 0.</div>
+</div>
 <div class="line"><strong>lock_connector_in_state_b</strong>: <em>boolean</em> &lt;optional&gt;</div>
 <div class="line"><em>default: True</em></div>
 <div class="line-block">
@@ -2549,7 +2602,7 @@ error influences the type of the shutdown. Emergency shutdowns are caused by err
       
     </aside>
   </div>
-</div><script src="../../../../_static/documentation_options.js?v=6b06b11d"></script>
+</div><script src="../../../../_static/documentation_options.js?v=d128255e"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>

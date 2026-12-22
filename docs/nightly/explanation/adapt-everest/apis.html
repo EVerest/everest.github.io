@@ -7,7 +7,7 @@
         <link rel="prefetch" href="../../_static/everest_icon-color.png" as="image">
 
     <link rel="shortcut icon" href="../../_static/favicon.png"><!-- Generated with Sphinx 9.0.4 and Furo 2025.12.19 -->
-        <title>EVerest APIs - EVerest Manual main@ecdd3d8</title>
+        <title>EVerest APIs - EVerest Manual main@116d235</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -164,7 +164,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">EVerest Manual main@ecdd3d8</div></a>
+      <a href="../../index.html"><div class="brand">EVerest Manual main@116d235</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -188,7 +188,7 @@
     <img class="sidebar-logo" src="../../_static/everest_icon-color.png" alt="Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">EVerest Manual main@ecdd3d8</span>
+  <span class="sidebar-brand-text">EVerest Manual main@116d235</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -993,6 +993,13 @@ is the client’s responsibility to ensure that the topic is unique in
 order to relate replies to requests. A client that is not interested in
 the reply omits <em>replyTo</em>: EVerest executes the request and discards the
 reply.</p>
+<p>API modules that consume an interface (<em>…_consumer_API</em>) execute the requests
+of a client one after the other in the order they arrive, across all topics.
+A request is finished once the EVerest module it is forwarded to has executed
+the command, whether or not the command returns a value. Most commands return
+quickly, but one that takes longer delays the requests sent after it. The
+<em>communication_check</em>, <code class="docutils literal notranslate"><span class="pre">&lt;var&gt;/get</span></code> and <code class="docutils literal notranslate"><span class="pre">discover</span></code> messages and the client’s
+replies to requests of EVerest are not delayed.</p>
 <p>EVerest rejects a request without executing it if</p>
 <ul>
 <li><p>the request is not a JSON object, or its <em>headers</em> is present but not
@@ -1129,7 +1136,7 @@ surveillance of managed hardware, e.g. a DC power supply.</p>
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=c9640a82"></script>
+</div><script src="../../_static/documentation_options.js?v=bdf69b11"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
